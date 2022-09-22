@@ -1,0 +1,62 @@
+<?php
+
+$_LANG['awh_contract'] = "Domain name registration contract";
+$_LANG['awh_contractdomaininfo'] = "Domain data";
+$_LANG['awh_preamble'] = "I declare that";
+$_LANG['awh_contractdeclareagreement'] = "<li>I am familiar with, accept and shall comply with the Domain Registration Rules and Procedures in force any time</li>
+<li>I shall accept the decisions of the Registry and the Registrar in issues relating to the application for, delegation and maintenance of the domain</li>
+<li>I acknowledge that in case of disputes relating to the conformity of the applications to the Domain Registration Rules and Procedures the Registrar and the Registry will submit themselves to the decision of the Alternative Dispute Resolution Forum moreover neither the Registrar nor the Registry are responsible for the implementation of decision brought during the alternative dispute resolution</li>
+<li>I guarantee that I have completed this Application Form with real data. I accept that the delegation of the domain is to be revoked in case the data provided are false or I fail to notify the Registrar about changes in data</li>
+<li>I authorize the handling of my personal data in the registry and that this authorization is legal according to the laws of my country</li>
+<li>I have read the application form in its entirety and approvingly signed, respectively accepted it.</li>";
+$_LANG['awh_ownersign'] = "Applicant's signature";
+$_LANG['awh_witness'] = "Witness";
+$_LANG['awh_signature'] = "Signature";
+$_LANG['awh_ietldadditional'] = "Identifier of the owner";
+$_LANG['awh_ownercontact'] = "Domain owner";
+$_LANG['awh_admincontact'] = "Admin contact";
+
+$_LANG['awh_legaltype'] = "Legal type";
+$_LANG['awh_legaltype_dropdown']['Individual'] = "Individual";
+$_LANG['awh_legaltype_dropdown']['Sole Trader'] = "Sole Trader";
+$_LANG['awh_legaltype_dropdown']['Company'] = "Company";
+$_LANG['awh_iszt_terms'] = "Domain Registration Policy";
+$_LANG['awh_iszt_terms_desc1'] = "To register a new domain, transfer or change registrant information the registrant must explicitly accept the .HU terms and conditions.";
+$_LANG['awh_iszt_terms_desc2'] = "See full text of .de terms and conditions: https://www.domain.hu/domain-registration-policy/";
+$_LANG['awh_vatnumber'] = "VAT number";
+$_LANG['awh_idnumber'] = "ID number";
+
+$_LANG['awh_info'] = "Infos";
+$_LANG['awh_rules'] = "Rules";
+$_LANG['awh_caution'] = "Caution";
+$_LANG['awh_agreement'] = "Agreement";
+$_LANG['awh_agreement_rules'] = "Megerősítem, hogy megfelelek a feltételeknek és megerősítem, hogy regisztrálni kívánom ezt a domain nevet";
+
+$_LANG['awh_companynumber'] = "Legal entity registration number";
+
+$_LANG['awh_eu_info']= ".EU domains are restricted to registrants with an address in European Union, Iceland, Norway, Liechtenstein.";
+
+$_LANG['awh_fr_info']= "This extension is restricted to registrants with an address in European Union, Iceland, Norway, Liechtenstein or Switzerland.";
+
+$_LANG['awh_ro_info'] = "If the registrant is a legal entity registered in Romania or a Romanian citizen, provide the registration number and the VAT number or the CNP Number accordingly. <strong>No required values for foreigners.</strong>";
+
+$_LANG['awh_sk_info']="This extension is restricted to registrants with an address in European Union, Iceland, Norway, Liechtenstein or Switzerland.";
+
+$_LANG['awh_uk_info'] = "If the registrant is a legal entity in the U.K., provide the type and the registration number if any. <strong>Otherwise no value required.</strong>";
+$_LANG['awh_uk_type'] = "Legal entity type";
+$_LANG['awh_uk_companynumber'] = "Legal entity registration number";
+$_LANG['awh_uk_rights'] = "Since June 10th 2014, the registration of a .UK domain name is reserved for the owner of equivalent third-level domain (.co.uk, .org.uk, etc.) registered before 2013-10-28";
+$_LANG['awh_uk_type_dropdown']['LTD'] = "UK Limited Company";
+$_LANG['awh_uk_type_dropdown']['PLC'] = "UK Public Limited Company";
+$_LANG['awh_uk_type_dropdown']['PTNR'] = "UK Partnership";
+$_LANG['awh_uk_type_dropdown']['STRA'] = "UK Sole Trader";
+$_LANG['awh_uk_type_dropdown']['LLP'] = "UK Limited Liability Partnership";
+$_LANG['awh_uk_type_dropdown']['IP'] = "Industrial/Provident Registered Company";
+$_LANG['awh_uk_type_dropdown']['SCH'] = "UK School";
+$_LANG['awh_uk_type_dropdown']['RCHAR'] = "UK Registered Charity";
+$_LANG['awh_uk_type_dropdown']['GOV'] = "UK Government Body";
+$_LANG['awh_uk_type_dropdown']['CRC'] = "UK Corporation by Royal Charter";
+$_LANG['awh_uk_type_dropdown']['STAT'] = "UK Statutory Body";
+$_LANG['awh_uk_type_dropdown']['OTHER'] = "UK Other Entity";
+
+?>

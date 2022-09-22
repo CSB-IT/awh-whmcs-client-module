@@ -1,0 +1,163 @@
+<?php
+
+$conntract = '
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>' . $whmcs->get_lang('awh_contract') . '</title>
+		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+		<style>
+			@page { margin-left: 1cm; margin-right: 1cm }
+			h1 { margin-bottom: 0.21cm; font-family: "Arial", sans-serif; }
+			h3 { margin-top: 0.42cm; font-family: "Arial", sans-serif }
+			p { margin-bottom: 0.21cm; font-size: 11pt }
+			HTML, BODY {
+				font: 10px Arial, sans-serif;
+				color: black;
+			}
+
+			TABLE {
+				padding: 0px;
+				margin: 0px;
+				width: 100%;
+				height: auto;
+				border-collapse: collapse;
+			}
+
+			TD {
+				padding: 2px;
+			}
+
+			TABLE.witnesses {
+				border: 0px;
+				margin-top: 1cm;
+			}
+
+			TABLE.witnesses TD {
+				font-size: 12px;
+			}
+
+			TD.underline {
+				border-bottom: 1px solid black;
+			}
+		</style>
+	</head>
+	<body>
+	<div title="header">
+		<img src="/assets/img/logo.png" alt="logó">
+	</div>
+		<h1>' . $whmcs->get_lang('awh_contract') . '</h1>
+		<h3>' . $whmcs->get_lang('awh_contractdomaininfo') . '</h3>
+		<table>
+			<tr>
+				<td style="width: 20%;">' . $whmcs->get_lang("domainname") . ':</td>
+				<td>' . $domainname . '</td>
+			</tr>
+		</table>
+		<h3>' . $whmcs->get_lang('awh_ownercontact') . '</h3>
+		<table>
+			<tr>
+				<td style="width: 20%;">' . $whmcs->get_lang('contactname') . ':</td>
+				<td>' . $owner['name'] . '</td>
+			</tr>
+			<tr>
+				<td>' . $whmcs->get_lang('awh_ietldadditional') . ':</td>
+				<td>' . $owner['idnumber'] . '</td>
+			</tr>
+			<tr>
+				<td>' . $whmcs->get_lang('domaindnsaddress') . ':</td>
+				<td>' . $owner['address'] . '</td>
+			</tr>
+			<tr>
+				<td>' . $whmcs->get_lang("clientareaphonenumber") . ':</td>
+				<td>' . $owner['phone'] . '</td>
+			</tr>
+			<tr>
+				<td>' . $whmcs->get_lang('clientareaemail') . ':</td>
+				<td>' . $owner['email'] . '</td>
+			</tr>
+		</table>
+		<h3>' . $whmcs->get_lang('awh_admincontact') . '</h3>
+		<table>
+			<tr>
+				<td style="width: 20%;">' . $whmcs->get_lang('contactname') . ':</td>
+				<td>CSB IT Bt.</td>
+			</tr>
+			<tr>
+				<td>' . $whmcs->get_lang('domaindnsaddress') . ':</td>
+				<td>9985 Felsőszölnök, Hármashatár út 33</td>
+			</tr>
+			<tr>
+				<td>' . $whmcs->get_lang("clientareaphonenumber") . ':</td>
+				<td>+3694200215</td>
+			</tr>
+			<tr>
+				<td>' . $whmcs->get_lang('clientareaemail') . ':</td>
+				<td>domain@awh.hu</td>
+			</tr>
+		</table>
+
+		<hr/>
+		<p>' . $whmcs->get_lang('awh_preamble') . '</p>
+		<ol type="a">' . $whmcs->get_lang('awh_contractdeclareagreement') . '</ol>
+		<p style="margin-top: 1cm; margin-bottom: 0.3cm">' . $whmcs->get_lang('networkissuesdate') . ': ' . $owner['city'] . ', ' . date('Y-m-d H:m') . '</p>
+
+		<table style="margin-top: 1cm; width: 100%; border: 0px;">
+			<tr>
+				<td></td>
+				<td style="width: 50%;  text-align: center;">
+					______________________________________
+				</td>
+			</tr>
+			<tr>
+				<td></td>
+				<td style="text-align: center;">
+					' .  $whmcs->get_lang('awh_ownersign') . '
+				</td>
+			</tr>
+		</table>';
+
+if (empty($company)) {
+$conntract .= '		<table class="witnesses">
+			<tr>
+				<td style="width: 5%;"></td>
+				<td style="width: 10%;">' . $whmcs->get_lang('awh_witness') . ' 1.</td>
+				<td style="width: 30%;"></td>
+				<td style="width: 10%;"></td>
+				<td style="width: 10%;">' . $whmcs->get_lang('awh_witness') . ' 2.</td>
+				<td style="width: 30%;"></td>
+				<td style="width: 5%;"></td>
+			</tr>
+			<tr>
+				<td></td>
+				<td>' . $whmcs->get_lang('contactname') . ':</td>
+				<td class="underline"></td>
+				<td></td>
+				<td>' . $whmcs->get_lang('contactname') . ':</td>
+				<td class="underline"></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td></td>
+				<td>' . $whmcs->get_lang('domaindnsaddress') . ':</td>
+				<td class="underline"></td>
+				<td></td>
+				<td>' . $whmcs->get_lang('domaindnsaddress') . ':</td>
+				<td class="underline"></td>
+				<td></td>
+			</tr>
+			<tr>
+				<td></td>
+				<td>' . $whmcs->get_lang('awh_signature') . ':</td>
+				<td class="underline"></td>
+				<td></td>
+				<td>' . $whmcs->get_lang('awh_signature') . ':</td>
+				<td class="underline"></td>
+				<td></td>
+			</tr>
+		</table>';
+}
+
+$conntract .= '
+	</body>
+</html>';

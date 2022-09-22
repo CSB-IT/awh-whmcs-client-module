@@ -5,9 +5,34 @@ if (!defined("WHMCS"))
 
 function awh_getConfigArray() {
 	$configarray = array(
-	 "Username" => array( "Type" => "text", "Size" => "20", "Description" => "Enter your username here", ),
-	 "Password" => array( "Type" => "password", "Size" => "20", "Description" => "Enter your password here", ),
-	 "TestMode" => array( "Type" => "yesno", ),
+        'FriendlyName' => [
+            'Type' => 'System',
+            'Value' => 'aWh Registrar Module for WHMCS',
+        ],
+		'Description' => [
+			'Type' => 'System',
+			'Value' => 'aWh Domain client module',
+		],
+        'Username' => [
+            'FriendlyName' => 'aWh username',
+            'Type' => 'text',
+            'Size' => '20',
+        ],
+        'Password' => [
+            'FriendlyName' => 'aWh Password',
+            'Type' => 'password',
+            'Size' => '25',
+        ],
+        'contractPath' => [
+            'FriendlyName' => 'Folder for generated .hu contracts',
+            'Type' => 'text',
+            'Size' => '100',
+        ],
+        'TestMode' => [
+            'FriendlyName' => 'Test Mode',
+            'Type' => 'yesno',
+            'Description' => 'Tick to enable',
+        ],
 	);
 	return $configarray;
 }
@@ -319,10 +344,10 @@ function awh_TransferDomain($params) {
 				return array( "error" => "Missing VAT number" );
 			}
 		}
-		
-		awh_huregcontract($params);
 
 	}
+
+	awh_huregcontract($params);
 
 	$postfields = array();
 	$postfields['username'] = $params['Username'];

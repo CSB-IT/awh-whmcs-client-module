@@ -1,5 +1,7 @@
 <?php
 
+// Version: 20221006
+
 if (!defined("WHMCS"))
 		die("This file cannot be accessed directly");
 
@@ -344,10 +346,10 @@ function awh_TransferDomain($params) {
 				return array( "error" => "Missing VAT number" );
 			}
 		}
+		
+		awh_huregcontract($params);
 
 	}
-
-	awh_huregcontract($params);
 
 	$postfields = array();
 	$postfields['username'] = $params['Username'];
@@ -792,6 +794,50 @@ function awh_GetIP() {
 	$contents = curl_exec( $ch );
 	curl_close( $ch );
 	return $contents;
+}
+
+use WHMCS\Domain\TopLevel\ImportItem;
+use WHMCS\Results\ResultsList;
+
+function awh_GetTldPricing(array $params) {
+
+	if (!$params['Username']) {
+		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	if (!$params['Password']) {
+		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	$postfields = array();
+	$postfields['responsetype'] = "json";
+	$postfields['username'] = $params['Username'];
+	$postfields['password'] = $params['Password'];
+	$postfields['action'] = "gettlds";
+	$apiresults = awh_SendCommand($postfields);
+	
+	$results = new ResultsList;
+	
+    foreach ($apiresults['pricing'] as $key => $extension) {
+
+		if ( $key != "hu" ) {
+        $item = (new ImportItem)
+            ->setExtension($key)
+            ->setMinYears('1')
+            ->setMaxYears(count($extension['register']))
+            ->setRegisterPrice(number_format($extension['register']['1'], 0, '', ''))
+            ->setRenewPrice(number_format($extension['renew']['1'], 0, '', ''))
+            ->setTransferPrice(number_format($extension['transfer']['1'], 0, '', ''))
+            ->setRedemptionFeeDays($extension['redemption_period_days'])
+//            ->setRedemptionFeePrice($extension['redemption_period_fee'])
+            ->setCurrency($apiresults['currency']['code']);
+//            ->setEppRequired($extension[0]['transfer']['1']);
+
+        $results[] = $item;
+        }
+	}
+
+    return $results;
 }
 
 ?>

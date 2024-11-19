@@ -221,38 +221,12 @@ $additionaldomainfields[".uk"][] = array(
 	"Required" => false
 );
 
-// .CO.UK
-
-$additionaldomainfields[".co.uk"][] = array(
-	"Name" => "noname",
-	"LangVar" => "awh_info",
-	"Type" => "display",
-	"Default" => $_LANG['awh_uk_info']
-);
-
-$additionaldomainfields[".co.uk"][] = array(
-	"Name" => "UK_CATEGORY",
-	"LangVar" => "awh_uk_type",
-	"Type" => "dropdown",
-	"Options" => ",{$_LANG['awh_uk_type_dropdown']['LTD']} (LTD),{$_LANG['awh_uk_type_dropdown']['PLC']} (PLC),{$_LANG['awh_uk_type_dropdown']['PTNR']} (PTNR),{$_LANG['awh_uk_type_dropdown']['STRA']} (STRA),{$_LANG['awh_uk_type_dropdown']['LLP']} (LLP),{$_LANG['awh_uk_type_dropdown']['IP']} (IP),{$_LANG['awh_uk_type_dropdown']['SCH']} (SCH),{$_LANG['awh_uk_type_dropdown']['RCHAR']} (RCHAR),{$_LANG['awh_uk_type_dropdown']['GOV']} (GOV),{$_LANG['awh_uk_type_dropdown']['CRC']} (CRC),{$_LANG['awh_uk_type_dropdown']['STAT']} (STAT),{$_LANG['awh_uk_type_dropdown']['OTHER']} (OTHER)",
-	"Default" => "",
-	"Required" => false
-);
-
-$additionaldomainfields[".co.uk"][] = array(
-	"Name" => "companyNumber",
-	"LangVar" => "awh_companynumber",
-	"Type" => "text",
-	"Size" => "20",
-	"Default" => "",
-	"Required" => false
-);
-
-$additionaldomainfields[".net.uk"] = $additionaldomainfields[".co.uk"];
-$additionaldomainfields[".org.uk"] = $additionaldomainfields[".co.uk"];
-$additionaldomainfields[".me.uk"] = $additionaldomainfields[".co.uk"];
-$additionaldomainfields[".plc.uk"] = $additionaldomainfields[".co.uk"];
-$additionaldomainfields[".ltd.uk"] = $additionaldomainfields[".co.uk"];
+$additionaldomainfields[".co.uk"] = $additionaldomainfields[".uk"];
+$additionaldomainfields[".net.uk"] = $additionaldomainfields[".uk"];
+$additionaldomainfields[".org.uk"] = $additionaldomainfields[".uk"];
+$additionaldomainfields[".me.uk"] = $additionaldomainfields[".uk"];
+$additionaldomainfields[".plc.uk"] = $additionaldomainfields[".uk"];
+$additionaldomainfields[".ltd.uk"] = $additionaldomainfields[".uk"];
 
 // .SK
 $additionaldomainfields[".sk"][] = array(

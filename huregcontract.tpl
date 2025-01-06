@@ -1,5 +1,10 @@
 <?php
 
+$path = '../../../assets/img/logo.png';
+$type = pathinfo($path, PATHINFO_EXTENSION);
+$data = file_get_contents($path);
+$logobase64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
+
 $conntract = '
 <!DOCTYPE html>
 <html>
@@ -44,7 +49,7 @@ $conntract = '
 	</head>
 	<body>
 	<div title="header">
-		<img src="/assets/img/logo.png" alt="logó">
+		<img src="' . $logobase64 . '" alt="Logo" style="height: 40px">
 	</div>
 		<h1>' . $whmcs->get_lang('awh_contract') . '</h1>
 		<h3>' . $whmcs->get_lang('awh_contractdomaininfo') . '</h3>
@@ -81,28 +86,28 @@ $conntract = '
 		<table>
 			<tr>
 				<td style="width: 20%;">' . $whmcs->get_lang('contactname') . ':</td>
-				<td>CSB IT Bt.</td>
+				<td>' . $admin['name'] . '</td>
 			</tr>
 			<tr>
 				<td>' . $whmcs->get_lang('domaindnsaddress') . ':</td>
-				<td>9985 Felsőszölnök, Hármashatár út 33</td>
+				<td>' . $admin['address'] . '</td>
 			</tr>
 			<tr>
 				<td>' . $whmcs->get_lang("clientareaphonenumber") . ':</td>
-				<td>+3694200215</td>
+				<td>' . $admin['phone'] . '</td>
 			</tr>
 			<tr>
 				<td>' . $whmcs->get_lang('clientareaemail') . ':</td>
-				<td>domain@awh.hu</td>
+				<td>' . $admin['email'] . '</td>
 			</tr>
 		</table>
 
 		<hr/>
 		<p>' . $whmcs->get_lang('awh_preamble') . '</p>
 		<ol type="a">' . $whmcs->get_lang('awh_contractdeclareagreement') . '</ol>
-		<p style="margin-top: 1cm; margin-bottom: 0.3cm">' . $whmcs->get_lang('networkissuesdate') . ': ' . $owner['city'] . ', ' . date('Y-m-d H:m') . '</p>
+		<p style="margin-top: 0.1cm; margin-bottom: 0.1cm">' . $whmcs->get_lang('networkissuesdate') . ': ' . $owner['city'] . ', ' . date('Y-m-d H:m') . '</p>
 
-		<table style="margin-top: 1cm; width: 100%; border: 0px;">
+		<table style="margin-top: 0.5cm; width: 100%; border: 0px;">
 			<tr>
 				<td></td>
 				<td style="width: 50%;  text-align: center;">

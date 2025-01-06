@@ -27,26 +27,26 @@ $_LANG['awh_iszt_terms_desc2'] = "A teljes szabályzat a https://www.domain.hu/d
 $_LANG['awh_vatnumber'] = "Adószám";
 $_LANG['awh_idnumber'] = "Személyi igazolvány szám";
 
-$_LANG['awh_info'] = "Infos";
-$_LANG['awh_rules'] = "Rules";
-$_LANG['awh_caution'] = "Caution";
-$_LANG['awh_agreement'] = "Agreement";
+$_LANG['awh_info'] = "Információk";
+$_LANG['awh_rules'] = "Szabályok";
+$_LANG['awh_caution'] = "Figyelem";
+$_LANG['awh_agreement'] = "Megállapodás";
 $_LANG['awh_agreement_rules'] = "Megerősítem, hogy megfelelek a feltételeknek és megerősítem, hogy regisztrálni kívánom ezt a domain nevet";
 
-$_LANG['awh_companynumber'] = "Legal entity registration number";
+$_LANG['awh_companynumber'] = "Jogi személy nyilvántartási száma";
 
-$_LANG['awh_eu_info']= ".EU domains are restricted to registrants with an address in European Union, Iceland, Norway, Liechtenstein.";
+$_LANG['awh_eu_info']= "A .EU domaineket csak az Európai Unióban, Izlandon, Norvégiában, Liechtensteinben és Norvégiában lakóhellyel rendelkező regisztrálók használhatják.";
 
-$_LANG['awh_fr_info']= "This extension is restricted to registrants with an address in European Union, Iceland, Norway, Liechtenstein or Switzerland.";
+$_LANG['awh_fr_info']= "Ez a kiterjesztés csak az Európai Unióban, Izlandon, Norvégiában, Liechtensteinben vagy Svájcban lakóhellyel rendelkező regisztrálókra vonatkozik.";
 
-$_LANG['awh_ro_info'] = "If the registrant is a legal entity registered in Romania or a Romanian citizen, provide the registration number and the VAT number or the CNP Number accordingly. <strong>No required values for foreigners.</strong>";
+$_LANG['awh_ro_info'] = "Ha a bejegyeztetésre kötelezett Romániában bejegyzett jogi személy vagy román állampolgár, adja meg a bejegyzési számot és a HÉA-számot vagy a CNP-számot. <strong>Külföldiek számára nem kötelező megadni.</strong>";
 
-$_LANG['awh_sk_info']="This extension is restricted to registrants with an address in European Union, Iceland, Norway, Liechtenstein or Switzerland.";
+$_LANG['awh_sk_info']="Ez a kiterjesztés csak az Európai Unióban, Izlandon, Norvégiában, Liechtensteinben vagy Svájcban lakóhellyel rendelkező regisztrálókra vonatkozik.";
 
-$_LANG['awh_uk_info'] = "If the registrant is a legal entity in the U.K., provide the type and the registration number if any. <strong>Otherwise no value required.</strong>";
-$_LANG['awh_uk_type'] = "Legal entity type";
-$_LANG['awh_uk_companynumber'] = "Legal entity registration number";
-$_LANG['awh_uk_rights'] = "Since June 10th 2014, the registration of a .UK domain name is reserved for the owner of equivalent third-level domain (.co.uk, .org.uk, etc.) registered before 2013-10-28";
+$_LANG['awh_uk_info'] = "Ha a bejegyeztetésre kötelezett jogi személy az Egyesült Királyságban, adja meg a típusát és a nyilvántartási számát, ha van ilyen. <strong>Egyébként nem szükséges megadni</strong>";
+$_LANG['awh_uk_type'] = "Jogi személy típusa";
+$_LANG['awh_uk_companynumber'] = "Jogi személy nyilvántartási száma";
+$_LANG['awh_uk_rights'] = "2014. június 10. óta a .UK domain név regisztrációja a 2013-10-28. előtt regisztrált egyenértékű harmadik szintű domain (.co.uk, .org.uk stb.) tulajdonosai számára van fenntartva.";
 $_LANG['awh_uk_type_dropdown']['LTD'] = "UK Limited Company";
 $_LANG['awh_uk_type_dropdown']['PLC'] = "UK Public Limited Company";
 $_LANG['awh_uk_type_dropdown']['PTNR'] = "UK Partnership";

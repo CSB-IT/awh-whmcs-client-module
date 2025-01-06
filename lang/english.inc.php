@@ -3,12 +3,13 @@
 $_LANG['awh_contract'] = "Domain name registration contract";
 $_LANG['awh_contractdomaininfo'] = "Domain data";
 $_LANG['awh_preamble'] = "I declare that";
-$_LANG['awh_contractdeclareagreement'] = "<li>I am familiar with, accept and shall comply with the Domain Registration Rules and Procedures in force any time</li>
-<li>I shall accept the decisions of the Registry and the Registrar in issues relating to the application for, delegation and maintenance of the domain</li>
-<li>I acknowledge that in case of disputes relating to the conformity of the applications to the Domain Registration Rules and Procedures the Registrar and the Registry will submit themselves to the decision of the Alternative Dispute Resolution Forum moreover neither the Registrar nor the Registry are responsible for the implementation of decision brought during the alternative dispute resolution</li>
-<li>I guarantee that I have completed this Application Form with real data. I accept that the delegation of the domain is to be revoked in case the data provided are false or I fail to notify the Registrar about changes in data</li>
-<li>I authorize the handling of my personal data in the registry and that this authorization is legal according to the laws of my country</li>
-<li>I have read the application form in its entirety and approvingly signed, respectively accepted it.</li>";
+$_LANG['awh_contractdeclareagreement'] = "<li>I am familiar with, accept and shall comply with the Domain Registration Rules and Procedures in force any time;</li>
+<li>I shall accept the decisions of the Registry and the Registrar in issues relating to the application for, delegation and maintenance of the domain;</li>
+<li>I acknowledge that in case of disputes relating to the conformity of the applications to the Domain Registration Rules and Procedures the Registrar and the Registry will submit themselves to the decision of the Alternative Dispute Resolution Forum moreover neither the Registrar nor the Registry are responsible for the implementation of decision brought during the alternative dispute resolution;</li>
+<li>I guarantee that I have completed this Application Form with real data. I accept that the delegation of the domain is to be revoked in case the data provided are false or I fail to notify the Registrar about changes in data;</li>
+<li>I authorize the handling of my personal data in the registry and that this authorization is legal according to the laws of my country;</li>
+<li>I have read the application form in its entirety and approvingly signed, respectively accepted it;</li>
+<li>For the above domain names, I authorize the transition from a deed-based registration to a single-factor confirmation registration. I acknowledge the risks inherent in the Confirmation Procedure based domain registration, such as the fact that the person who holds the factors I have provided may have unrestricted rights to the domain, even without my knowledge. I understand that I must take particular care to safeguard my control over the factor data;</li>";
 $_LANG['awh_ownersign'] = "Applicant's signature";
 $_LANG['awh_witness'] = "Witness";
 $_LANG['awh_signature'] = "Signature";

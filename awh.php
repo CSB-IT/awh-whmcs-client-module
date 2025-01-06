@@ -671,7 +671,7 @@ A sikeres domain név regisztrációhoz még szükséges, hogy a jelen emailhez 
 
 Amennyiben a tulajdonos cég, úgy kérjük egy aláírási címpéldányt is juttassanak el részünkre és a küldött dokumentumot cégszerű aláírással lássák el.
 
-Szerződését hitelesítheti elektronikusan is a https://magyarorszag.hu/szuf_avdh_feltoltes portálon is.",
+Szerződését hitelesítheti elektronikusan is eIDAS-nak megfelelő digitális aláírással.",
 	    'clientid' => $params['userid'],
 	    'priority' => 'Medium',
 	    'markdown' => true,

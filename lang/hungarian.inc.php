@@ -3,12 +3,13 @@
 $_LANG['awh_contract'] = "Szolgáltatási szerződés domain név delegálására és fenntartására";
 $_LANG['awh_contractdomaininfo'] = "Domain adatok";
 $_LANG['awh_preamble'] = "Kijelentem, hogy:";
-$_LANG['awh_contractdeclareagreement'] = "<li>a Domainregisztrációs Szabályzatot ismerem, elfogadom és a mindenkor hatályos Domainregisztrációs Szabályzat előírásait betartom</li>
+$_LANG['awh_contractdeclareagreement'] = "<li>a Domainregisztrációs Szabályzatot ismerem, elfogadom és a mindenkor hatályos Domainregisztrációs Szabályzat előírásait betartom;</li>
 <li>a domain igénylésével, delegálásával és fenntartásával kapcsolatos kérdésekben a Nyilvántartó és a Regisztrátor döntését elfogadom;</li>
 <li>tudomásul veszem, hogy az igénynek, illetve a domain használatának a Domainregisztrációs Szabályzatnak való megfelelőségével kapcsolatos vita esetén a Regisztrátor és a Nyilvántartó az Alternatív Vitarendező Fórum döntésének veti alá magát, továbbá, hogy az alternatív vitarendezés során hozott döntés végrehajtásáért sem a Regisztrátor, sem a Nyilvántartó nem felel;</li>
 <li>szavatolom, hogy az igénylőlapot a valóságnak megfelelően töltöttem ki, és tudomásul veszem, hogy amennyiben a megadott adatok nem valósak vagy az adatok megváltozását nem jelentem be, az a domain név visszavonását eredményezi;</li>
 <li>megismertem és elfogadom az Adatvédelmi Tájékoztatóban foglaltakat, és engedélyezem személyes adataimnak a nyilvántartásban történő kezelését és hogy ezen engedély megadása a rám vonatkozó nemzeti jog alapján jogszerű;</li>
-<li>az Igénylőlapot teljes egészében elolvastam és egyetértőleg aláírtam, illetve elfogadom;</li>";
+<li>az Igénylőlapot teljes egészében elolvastam és egyetértőleg aláírtam, illetve elfogadom;</li>
+<li>A fenti domain nevek esetében engedélyezem az áttérést okirat alapú nyilvántartásról egyfaktoros megerősítő eljárás alapján történő nyilvántartásra. Tudomásul vettem a Megerősítő eljárás alapú domain nyilvántartással járó kockázatokat, így azt, hogy az, aki az általam megadott faktorokkal rendelkezik, az a domainnel kapcsolatban korlátlanul rendelkezhet, akár a tudtomon kívül. Megértettem, hogy a faktor adatok feletti rendelkezés megőrzésére különös figyelmet kell fordítanom;</li>";
 $_LANG['awh_ownersign'] = "Igénylő aláírása";
 $_LANG['awh_witness'] = "Tanú";
 $_LANG['awh_signature'] = "Aláírás";

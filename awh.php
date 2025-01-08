@@ -632,34 +632,40 @@ function awh_huregcontract($params) {
 		$owner['name'] = $params["companyname"];
 		$owner['idnumber'] = $params['additionalfields']['VATNumber'];
 	} else {
-		$owner['name'] = $params["lastname"] . ' ' . $params["firstname"];
+		$owner['name'] = $params["original"]["lastname"] . ' ' . $params["original"]["firstname"];
 		$owner['idnumber'] = $params['additionalfields']['idNumber'];
 	}
 
-	$owner['address'] = $params["country"] . ' ' . $params["postcode"] . ' ' . $params["city"] . ', ' . $params["address1"] . ' ' . $params["address2"];
+	$owner['address'] = $params["country"] . ' ' . $params["postcode"] . ' ' . $params["original"]["city"] . ', ' . $params["original"]["address1"] . ' ' . $params["original"]["address2"];
 	$owner['phone'] = $params["phonenumberformatted"];
 	$owner['email'] = $params["email"];
-	$owner['city'] = $params["city"];
+	$owner['city'] = $params["original"]["city"];
 
-	require_once __DIR__ . '/vendor/autoload.php';
 	include "huregcontract.tpl";
 
-	$pdf = new \Mpdf\Mpdf([
-		'mode' => 'utf-8',
-		'format' => 'A4',
-		'default_font_size' => '11',
-		'default_font' => 'Arial',
-		'margin_left' => '15',
-		'margin_right' => '15',
-		'margin_top' => '15',
-		'margin_bottom' => '15',
-//		'margin_header' => '0',
-//		'margin_footer' => '0',
-		'orientation' => 'P'
+	$tmp = sys_get_temp_dir();
+	$dompdf = new Dompdf([
+		'logOutputFile' => '',
+		// authorize DomPdf to download fonts and other Internet assets
+		'isRemoteEnabled' => true,
+		// all directories must exist and not end with /
+		'fontDir' => $tmp,
+		'fontCache' => $tmp,
+		'tempDir' => $tmp,
+		'chroot' => $tmp,
 	]);
+	$options = $dompdf->getOptions();
+	$options->setDefaultFont('DejaVu Sans');
+	$dompdf->setOptions($options);
+	$dompdf->loadHtml($conntract);
 
-	$pdf->WriteHTML($conntract);
-	$content = $pdf->Output('', S);
+	// (Optional) Setup the paper size and orientation
+	$dompdf->setPaper('A4');
+
+	// Render the HTML as PDF
+	$dompdf->render();
+	$content = $dompdf->output();
+
 
 	$postData = array(
 	    'deptid' => '1',
@@ -673,6 +679,7 @@ Amennyiben a tulajdonos cég, úgy kérjük egy aláírási címpéldányt is ju
 
 Szerződését hitelesítheti elektronikusan is eIDAS-nak megfelelő digitális aláírással.",
 	    'clientid' => $params['userid'],
+	    'domainid' => $params['domainid'],
 	    'priority' => 'Medium',
 	    'markdown' => true,
 	    'attachments' => base64_encode(json_encode([['name' => $domainname . '.pdf', 'data' => base64_encode($content) ]])),

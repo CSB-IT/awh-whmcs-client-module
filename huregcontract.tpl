@@ -11,13 +11,15 @@ $conntract = '
 	<head>
 		<title>' . $whmcs->get_lang('awh_contract') . '</title>
 		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+		<link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet" />
 		<style>
-			@page { margin-left: 1cm; margin-right: 1cm }
-			h1 { margin-bottom: 0.21cm; font-family: "Arial", sans-serif; }
-			h3 { margin-top: 0.42cm; font-family: "Arial", sans-serif }
-			p { margin-bottom: 0.21cm; font-size: 11pt }
+			@page { margin-left: 1.4cm; margin-right: 1.4cm }
+			h1 { margin-bottom: 0.21cm; }
+			h3 { margin-top: 0.42cm; }
+			p { margin-bottom: 0.21cm; font-size: 11pt; }
 			HTML, BODY {
-				font: 10px Arial, sans-serif;
+				font-family: "Open Sans";
+				font-size: 10px;
 				color: black;
 			}
 

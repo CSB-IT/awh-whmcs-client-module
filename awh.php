@@ -5,6 +5,11 @@
 if (!defined("WHMCS"))
 		die("This file cannot be accessed directly");
 
+use WHMCS\Domain\Registrar\Domain;
+
+require_once 'dompdf/autoload.inc.php';
+use Dompdf\Dompdf;
+
 function awh_getConfigArray() {
 	$configarray = array(
         'FriendlyName' => [
@@ -627,19 +632,27 @@ function awh_huregcontract($params) {
 
 	$domainname = $params['original']['sld'] . "." . $params['tld'];
 
-	if (!empty($params["companyname"])) {
+	if ( $params['additionalfields']['owernerType'] == "Individual" ) {
+		$owner['name'] = $params["original"]["lastname"] . ' ' . $params["original"]["firstname"];
+		$owner['idnumber'] = $params['additionalfields']['idNumber'];
+	} elseif ( $params['additionalfields']['owernerType'] == "Company" ) {
 		$company = 1;
 		$owner['name'] = $params["companyname"];
 		$owner['idnumber'] = $params['additionalfields']['VATNumber'];
-	} else {
-		$owner['name'] = $params["original"]["lastname"] . ' ' . $params["original"]["firstname"];
-		$owner['idnumber'] = $params['additionalfields']['idNumber'];
+	} elseif ( $params['additionalfields']['owernerType'] == "Sole Trader" ) {
+		$owner['name'] = $params["companyname"];
+		$owner['idnumber'] = $params['additionalfields']['VATNumber'];
 	}
 
 	$owner['address'] = $params["country"] . ' ' . $params["postcode"] . ' ' . $params["original"]["city"] . ', ' . $params["original"]["address1"] . ' ' . $params["original"]["address2"];
 	$owner['phone'] = $params["phonenumberformatted"];
 	$owner['email'] = $params["email"];
 	$owner['city'] = $params["original"]["city"];
+
+	$admin['name'] = "CSB IT Hosting &amp; Consulting Bt.";
+	$admin['address'] = "9985 Felsőszölnök, Hármashatár út 33.";
+	$admin['phone'] = "+36 94 200 215";
+	$admin['email'] = "domain@awh.hu";
 
 	include "huregcontract.tpl";
 
@@ -707,7 +720,6 @@ Szerződését hitelesítheti elektronikusan is eIDAS-nak megfelelő digitális 
 	    ) ),
 	);
 	localAPI('SendEmail', $mailData);
-
 
 }
 

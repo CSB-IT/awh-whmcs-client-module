@@ -27,6 +27,10 @@ $_LANG['awh_iszt_terms_desc2'] = "A teljes szabályzat a https://www.domain.hu/d
 $_LANG['awh_vatnumber'] = "Adószám";
 $_LANG['awh_idnumber'] = "Személyi igazolvány szám";
 
+$_LANG['awh_ftype'] = "Megerősítés típusa";
+$_LANG['awh_1f'] = "Egyfaktoros (Email)";
+$_LANG['awh_2f'] = "Kétfaktoros (Email + SMS)";
+
 $_LANG['awh_info'] = "Információk";
 $_LANG['awh_rules'] = "Szabályok";
 $_LANG['awh_caution'] = "Figyelem";

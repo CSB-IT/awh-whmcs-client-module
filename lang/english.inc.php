@@ -27,6 +27,10 @@ $_LANG['awh_iszt_terms_desc2'] = "See full text of .de terms and conditions: htt
 $_LANG['awh_vatnumber'] = "VAT number";
 $_LANG['awh_idnumber'] = "ID number";
 
+$_LANG['awh_ftype'] = "Megerősítés típusa";
+$_LANG['awh_1f'] = "Egyfaktoros (Email)";
+$_LANG['awh_2f'] = "Kétfaktoros (Email + SMS)";
+
 $_LANG['awh_info'] = "Infos";
 $_LANG['awh_rules'] = "Rules";
 $_LANG['awh_caution'] = "Caution";

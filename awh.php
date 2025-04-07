@@ -1,11 +1,14 @@
 <?php
 
-// Version: 20221006
+// Version: 20250407
 
 if (!defined("WHMCS"))
 		die("This file cannot be accessed directly");
 
 use WHMCS\Domain\Registrar\Domain;
+use WHMCS\Domain\TopLevel\ImportItem;
+use WHMCS\Results\ResultsList;
+use WHMCS\Carbon;
 
 require_once 'dompdf/autoload.inc.php';
 use Dompdf\Dompdf;
@@ -352,7 +355,8 @@ function awh_TransferDomain($params) {
 			}
 		}
 		
-		awh_huregcontract($params);
+//		TODO: check domain type
+//		awh_huregcontract($params);
 
 	}
 
@@ -443,24 +447,16 @@ function awh_TransferSync($params) {
 		return array( "error" => $result['message'] );
 	}
 
-	if ($result["domains"]["domain"][0]["expirydate"]) {
-		$returndata = array();
+	if (!empty($result["domains"]["domain"][0]["status"]) && $result["domains"]["domain"][0]["status"] == 'Active' && !empty($result["domains"]["domain"][0]["expirydate"]) && $result["domains"]["domain"][0]["expirydate"] != '0000-00-00'
+	) {
 
-		if ($result["domains"]["domain"][0]["status"] == "Active") {
-			$returndata['active'] = true;
-			$queryresult = mysql_query("update tbldomains set registrationdate='".$result["domains"]["domain"][0]["regdate"]." where domain='".$postfields['domain']."'");
-		}
-		else {
-			if ($result["domains"]["domain"][0]["status"] == "Expired") {
-				$returndata['expired'] = true;
-			}
-		}
-
-		$returndata['expirydate'] = $result["domains"]["domain"][0]["expirydate"];
-		return $returndata;
+		return [
+			'completed' => true,
+			'expirydate' => $result["domains"]["domain"][0]["expirydate"],
+		];
 	}
 
-	return array( "error" => "No expiry date returned" );
+	return [];
 
 }
 
@@ -487,18 +483,25 @@ function awh_Sync($params) {
 
 	if ($result["domains"]["domain"][0]["expirydate"]) {
 		$returndata = array();
-
-		if ($result["domains"]["domain"][0]["status"] == "Active") {
-			$returndata['active'] = true;
-			$queryresult = mysql_query("update tbldomains set registrationdate='".$result["domains"]["domain"][0]["regdate"]." where domain='".$postfields['domain']."'");
-		}
-		else {
-			if ($result["domains"]["domain"][0]["status"] == "Expired") {
-				$returndata['expired'] = true;
-			}
-		}
-
 		$returndata['expirydate'] = $result["domains"]["domain"][0]["expirydate"];
+
+		switch ($result["domains"]["domain"][0]["status"]) {
+			case 'Transferred Away':
+				$returndata['transferredAway'] = true;
+				break;
+			case 'Cancelled':
+				$returndata['cancelled'] = true;
+				break;
+			case 'Expired':
+			case 'Redemption':
+			case 'Grace':
+				$returndata['expired'] = true;
+				break;
+			case 'Active':
+				$returndata['active'] = true;
+				break;
+		}
+
 		return $returndata;
 	}
 
@@ -649,10 +652,10 @@ function awh_huregcontract($params) {
 	$owner['email'] = $params["email"];
 	$owner['city'] = $params["original"]["city"];
 
-	$admin['name'] = "CSB IT Hosting &amp; Consulting Bt.";
-	$admin['address'] = "9985 Felsőszölnök, Hármashatár út 33.";
-	$admin['phone'] = "+36 94 200 215";
-	$admin['email'] = "domain@awh.hu";
+	$admin['name'] = $owner['name'];
+	$admin['address'] = $owner['address'];
+	$admin['phone'] = $owner['phone'];
+	$admin['email'] = $owner['email'];
 
 	include "huregcontract.tpl";
 
@@ -815,9 +818,6 @@ function awh_GetIP() {
 	return $contents;
 }
 
-use WHMCS\Domain\TopLevel\ImportItem;
-use WHMCS\Results\ResultsList;
-
 function awh_GetTldPricing(array $params) {
 
 	if (!$params['Username']) {
@@ -848,15 +848,72 @@ function awh_GetTldPricing(array $params) {
             ->setRenewPrice(number_format($extension['renew']['1'], 0, '', ''))
             ->setTransferPrice(number_format($extension['transfer']['1'], 0, '', ''))
             ->setRedemptionFeeDays($extension['redemption_period_days'])
-//            ->setRedemptionFeePrice($extension['redemption_period_fee'])
             ->setCurrency($apiresults['currency']['code']);
-//            ->setEppRequired($extension[0]['transfer']['1']);
 
         $results[] = $item;
         }
 	}
 
     return $results;
+}
+
+function awh_GetEPPCode($params){
+
+	if (!$params['Username']) {
+		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	if (!$params['Password']) {
+		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	$postfields = array();
+	$postfields['responsetype'] = "json";
+	$postfields['username'] = $params['Username'];
+	$postfields['password'] = $params['Password'];
+	$postfields['action'] = "domainrequestepp";
+	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
+	$result = awh_SendCommand($postfields);
+
+	if ( $result['result'] == "error" ) {
+		return array( "error" => $result['message'] );
+	}
+
+	if ( $result["eppcode"] == '') {
+		return ['success' => 'success'];
+	} else {
+		return ['eppcode' =>  $result["eppcode"] ];
+	}
+
+	$values['error'] = $error;
+	return $values;
+
+}
+
+function registrarmodule_GetRegistrarLock($params){
+
+	if (!$params['Username']) {
+		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	if (!$params['Password']) {
+		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	$postfields = array();
+	$postfields['responsetype'] = "json";
+	$postfields['username'] = $params['Username'];
+	$postfields['password'] = $params['Password'];
+	$postfields['action'] = "domaingetlockingstatus";
+	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
+	$result = awh_SendCommand($postfields);
+
+	if ( $result['lockstatus'] == 'locked') {
+		return 'locked';
+	} else {
+		return 'unlocked';
+	}
+
 }
 
 ?>

@@ -27,6 +27,10 @@ $_LANG['awh_iszt_terms_desc2'] = "Vollständiger Text der .de-Nutzungsbedingunge
 $_LANG['awh_vatnumber'] = "Umsatzsteuer-Identifikationsnummer";
 $_LANG['awh_idnumber'] = "Identifikationsnummer";
 
+$_LANG['awh_ftype'] = "Megerősítés típusa";
+$_LANG['awh_1f'] = "Egyfaktoros (Email)";
+$_LANG['awh_2f'] = "Kétfaktoros (Email + SMS)";
+
 $_LANG['awh_info'] = "Infos";
 $_LANG['awh_rules'] = "Regeln";
 $_LANG['awh_caution'] = "Vorsicht";

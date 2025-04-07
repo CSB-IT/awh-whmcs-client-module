@@ -35,6 +35,15 @@ $additionaldomainfields['.hu'][] = [
     ],
 ];
 
+$additionaldomainfields['.hu'][] = [
+	'Name' => 'factoryType',
+	'LangVar' => 'awh_ftype',
+	'Type' => 'dropdown',
+//	'Options' => "1f|{$_LANG['awh_1f']},2f|{$_LANG['awh_2f']}",
+	'Options' => "1f|{$_LANG['awh_1f']}",
+	'Default' => "1f",
+];
+
 $additionaldomainfields[".hu"][] = array(
     "Name" => "Agree to ISZT Terms",
     "LangVar" => "awh_iszt_terms",

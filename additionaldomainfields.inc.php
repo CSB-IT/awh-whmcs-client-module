@@ -48,7 +48,7 @@ $additionaldomainfields[".hu"][] = array(
     "Name" => "Agree to ISZT Terms",
     "LangVar" => "awh_iszt_terms",
     "Type" => "tickbox",
-    "Description" => $_LANG['awh_iszt_terms_desc1'] . "<br />" . $_LANG['awh_iszt_terms_desc2'],
+    "Description" => $_LANG['awh_iszt_terms_desc1'],
     "Required" => true,
 );
 

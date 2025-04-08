@@ -22,20 +22,23 @@ $_LANG['awh_legaltype_dropdown']['Individual'] = "Individual";
 $_LANG['awh_legaltype_dropdown']['Sole Trader'] = "Sole Trader";
 $_LANG['awh_legaltype_dropdown']['Company'] = "Company";
 $_LANG['awh_iszt_terms'] = "Domain Registration Policy";
-$_LANG['awh_iszt_terms_desc1'] = "To register a new domain, transfer or change registrant information the registrant must explicitly accept the .HU terms and conditions.";
-$_LANG['awh_iszt_terms_desc2'] = "See full text of .de terms and conditions: https://www.domain.hu/domain-registration-policy/";
+$_LANG['awh_iszt_terms_desc1'] = "I declare that I am the Domain Applicant for this domain request or am authorized to act on behalf of the Applicant. I warrant that the data provided in my domain application are accurate, and I acknowledge that if the provided data are not truthful or if I fail to report any changes to the data, it may result in the revocation of the domain.
+<ul><li>I understand that special attention must be paid to maintaining control over the factor data.</li>
+<li>I have read and accept the <a href='https://www.domain.hu/domain-registration-policy/' target='_blank'>Domain Registration Policy</a> and I agree to abide by the provisions of the Domain Registration Rules in force at the time of application and maintenance of the domain and accept them as binding on me or on the domain applicant I represent.</li>
+<li>By maintaining the registration, I submit to the decisions of the <a href='https://www.domain.hu/handling-of-complaints/' target='_blank'>Alternative Dispute Resolution</a> Forum.</li>
+<li>I have read and accept the <a href='https://www.domain.hu/data-privacy/' target='_blank'>Privacy Policy</a> and the processing of my personal data as described therein.</li></ul>";
 $_LANG['awh_vatnumber'] = "VAT number";
 $_LANG['awh_idnumber'] = "ID number";
 
-$_LANG['awh_ftype'] = "Megerősítés típusa";
-$_LANG['awh_1f'] = "Egyfaktoros (Email)";
-$_LANG['awh_2f'] = "Kétfaktoros (Email + SMS)";
+$_LANG['awh_ftype'] = "Confirmation type";
+$_LANG['awh_1f'] = "Single factor (Email)";
+$_LANG['awh_2f'] = "Two factor (Email + SMS)";
 
 $_LANG['awh_info'] = "Infos";
 $_LANG['awh_rules'] = "Rules";
 $_LANG['awh_caution'] = "Caution";
 $_LANG['awh_agreement'] = "Agreement";
-$_LANG['awh_agreement_rules'] = "Megerősítem, hogy megfelelek a feltételeknek és megerősítem, hogy regisztrálni kívánom ezt a domain nevet";
+$_LANG['awh_agreement_rules'] = "I confirm that I meet the conditions and confirm that I wish to register this domain name";
 
 $_LANG['awh_companynumber'] = "Legal entity registration number";
 

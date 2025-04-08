@@ -22,14 +22,17 @@ $_LANG['awh_legaltype_dropdown']['Individual'] = "Einzelperson";
 $_LANG['awh_legaltype_dropdown']['Sole Trader'] = "Einzelunternehmer";
 $_LANG['awh_legaltype_dropdown']['Company'] = "Unternehmen";
 $_LANG['awh_iszt_terms'] = "Domain-Registrierungsrichtlinie";
-$_LANG['awh_iszt_terms_desc1'] = "Um eine neue Domain zu registrieren, zu übertragen oder die Registrierungsinformationen zu ändern, muss der Registrierende die .HU-Nutzungsbedingungen ausdrücklich akzeptieren.";
-$_LANG['awh_iszt_terms_desc2'] = "Vollständiger Text der .de-Nutzungsbedingungen: https://www.domain.hu/domain-registration-policy/";
+$_LANG['awh_iszt_terms_desc1'] = "Ich erkläre, dass ich der Antragsteller bin oder bevollmächtigt bin, im Zusammenhang mit diesem Domänenantrag im Namen des Antragstellers zu handeln. Ich versichere, dass die von mir in meinem Domänennamenantrag gemachten Angaben wahrheitsgetreu und korrekt sind, und nehme zur Kenntnis, dass das Versäumnis, genaue Angaben zu machen oder Änderungen der Angaben mitzuteilen, zum Widerruf des Domänennamens führt.
+<ul><li>Ich bin mir darüber im Klaren, dass ich auf die Vertraulichkeit der Daten besonders achten muss.</li>
+<li>Ich habe die <a href='https://www.domain.hu/domainregisztracios-szabalyzat/' target='_blank'>Domainregistrierungsbestimmungen</a> gelesen und akzeptiere sie. Ich erkläre mich damit einverstanden, die zum Zeitpunkt der Beantragung und Aufrechterhaltung der Domain geltenden Bestimmungen der Domainregistrierungsbestimmungen einzuhalten und erkenne sie als für mich oder den von mir vertretenen Domainantragsteller verbindlich an.</li>
+<li>Ich erkläre, dass ich mich mit der Beantragung und Aufrechterhaltung der Domain den Entscheidungen des <a href='https://www.domain.hu/panaszkezeles/' target='_blank'>Forums zur alternativen Streitbeilegung</a> unterwerfe.</li>
+<li>Ich habe die <a href='https://www.domain.hu/adatkezeles/' target='_blank'>Datenschutzbestimmungen</a> und die darin beschriebene Verarbeitung meiner persönlichen Daten gelesen und akzeptiere sie.</li></ul>";
 $_LANG['awh_vatnumber'] = "Umsatzsteuer-Identifikationsnummer";
 $_LANG['awh_idnumber'] = "Identifikationsnummer";
 
-$_LANG['awh_ftype'] = "Megerősítés típusa";
-$_LANG['awh_1f'] = "Egyfaktoros (Email)";
-$_LANG['awh_2f'] = "Kétfaktoros (Email + SMS)";
+$_LANG['awh_ftype'] = "Typ der Bestätigung";
+$_LANG['awh_1f'] = "Ein-Faktor Faktor (Email)";
+$_LANG['awh_2f'] = "Zwei-Faktor (Email + SMS)";
 
 $_LANG['awh_info'] = "Infos";
 $_LANG['awh_rules'] = "Regeln";

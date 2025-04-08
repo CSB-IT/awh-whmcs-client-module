@@ -22,8 +22,11 @@ $_LANG['awh_legaltype_dropdown']['Individual'] = "Magánszemély";
 $_LANG['awh_legaltype_dropdown']['Sole Trader'] = "Egyéni vállakozó";
 $_LANG['awh_legaltype_dropdown']['Company'] = "Cég vagy jogi személy";
 $_LANG['awh_iszt_terms'] = "Domainregisztrációs Szabályzat";
-$_LANG['awh_iszt_terms_desc1'] = "a Domainregisztrációs Szabályzatot ismerem, elfogadom";
-$_LANG['awh_iszt_terms_desc2'] = "A teljes szabályzat a https://www.domain.hu/domainregisztracios-szabalyzat/ címen érhető el.";
+$_LANG['awh_iszt_terms_desc1'] = "Nyilatkozom, hogy ezen domain igénylés kapcsán én vagyok az igénylő vagy jogosult vagyok az igénylő képviseletében eljárni. Szavatolom, hogy domain igénylésemben az adatokat a valóságnak megfelelően adtam meg, és tudomásul veszem, hogy amennyiben a megadott adatok nem valósak vagy az adatok megváltozását nem jelentem be, az a domain név visszavonását eredményezi.
+<ul><li>Megértettem, hogy a faktor adatok feletti rendelkezés megőrzésére különös figyelmet kell fordítanom.</li>
+<li>A <a href='https://www.domain.hu/domainregisztracios-szabalyzat/' target='_blank'>Domainregisztrációs Szabályzatot</a> megismertem, elfogadom és a mindenkor hatályos Domainregisztrációs Szabályzat előírásait a domain igénylés és fenntartás teljes tartama alatt betartom, és magamra vagy az általam képviselt domain igénylőre nézve kötelezőnek ismerem el.</li>
+<li>Kijelentem, hogy az igényléssel és a domain fenntartásával alávetem magam az <a href='https://www.domain.hu/panaszkezeles/' target='_blank'>Alternatív Vitarendező</a> Fórum döntéseinek.</li>
+<li>Megismertem az <a href='https://www.domain.hu/adatkezeles/' target='_blank'>Adatvédelmi Tájékoztatóban</a> foglaltakat, és személyes adataimnak az abban foglaltak szerinti kezelését elfogadom.</li></ul>";
 $_LANG['awh_vatnumber'] = "Adószám";
 $_LANG['awh_idnumber'] = "Személyi igazolvány szám";
 

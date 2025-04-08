@@ -1,6 +1,6 @@
 <?php
 
-// Version: 20250407
+// Version: 20250408
 
 if (!defined("WHMCS"))
 		die("This file cannot be accessed directly");
@@ -240,7 +240,7 @@ function awh_RegisterDomain($params) {
 		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
 	}
 
-	if ( $params['tld'] == "hu") {
+	if ( $params['tld'] == "hu" || $params['tld'] == "co.hu" ) {
 
 		if ( $params['additionalfields']['owernerType'] == "Individual" ) {
 
@@ -335,7 +335,7 @@ function awh_TransferDomain($params) {
 		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
 	}
 
-	if ( $params['tld'] == "hu" ) {
+	if ( $params['tld'] == "hu" || $params['tld'] == "co.hu" ) {
 
 		if ( $params['additionalfields']['owernerType'] == "Individual" ) {
 
@@ -355,8 +355,13 @@ function awh_TransferDomain($params) {
 			}
 		}
 		
-//		TODO: check domain type
-//		awh_huregcontract($params);
+		if ( !empty($postfields['eppcode']) || $postfields['eppcode'] == '-' ) {
+			awh_huregcontract($params);
+			return array(
+				'error' => "Átregisztrációhoz EPP / Auth kód megadása szükséges",
+			);
+			exit;
+		}
 
 	}
 

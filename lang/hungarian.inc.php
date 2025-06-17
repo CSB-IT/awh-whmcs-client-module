@@ -16,6 +16,7 @@ $_LANG['awh_signature'] = "Aláírás";
 $_LANG['awh_ietldadditional'] = "Tulajdonos azonosítója";
 $_LANG['awh_ownercontact'] = "Domain tulajdonos";
 $_LANG['awh_admincontact'] = "Adminisztratív kapcsolattartó személy";
+$_LANG['awh_admincontact_declaration'] = "A domain Igénylővel (Tulajdonossal) megegyező személy.";
 
 $_LANG['awh_legaltype'] = "Tulajdonos típusa";
 $_LANG['awh_legaltype_dropdown']['Individual'] = "Magánszemély";
@@ -33,6 +34,9 @@ $_LANG['awh_idnumber'] = "Személyi igazolvány szám";
 $_LANG['awh_ftype'] = "Megerősítés típusa";
 $_LANG['awh_1f'] = "Egyfaktoros (Email)";
 $_LANG['awh_2f'] = "Kétfaktoros (Email + SMS)";
+$_LANG['awh_factor_mail'] = "Megerősítő eljárás faktor email";
+$_LANG['awh_mail'] = "Értesítési e-mail cím";
+$_LANG['awh_phone'] = "Értesítési telefonszám";
 
 $_LANG['awh_info'] = "Információk";
 $_LANG['awh_rules'] = "Szabályok";

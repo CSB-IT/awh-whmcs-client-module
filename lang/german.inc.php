@@ -16,6 +16,7 @@ $_LANG['awh_signature'] = "Unterschrift";
 $_LANG['awh_ietldadditional'] = "Identifier des Eigentümers";
 $_LANG['awh_ownercontact'] = "Domaininhaber";
 $_LANG['awh_admincontact'] = "Admin-Kontakt";
+$_LANG['awh_admincontact_declaration'] = "Dieselbe Person wie der Domaininhaber.";
 
 $_LANG['awh_legaltype'] = "Rechtstyp";
 $_LANG['awh_legaltype_dropdown']['Individual'] = "Einzelperson";
@@ -33,6 +34,9 @@ $_LANG['awh_idnumber'] = "Identifikationsnummer";
 $_LANG['awh_ftype'] = "Typ der Bestätigung";
 $_LANG['awh_1f'] = "Ein-Faktor Faktor (Email)";
 $_LANG['awh_2f'] = "Zwei-Faktor (Email + SMS)";
+$_LANG['awh_factor_mail'] = "Bestätigungsverfahren Faktor E-Mail";
+$_LANG['awh_mail'] = "E-Mail-Adresse für Benachrichtigungen";
+$_LANG['awh_phone'] = "Telefonnummer für Benachrichtigungen";
 
 $_LANG['awh_info'] = "Infos";
 $_LANG['awh_rules'] = "Regeln";

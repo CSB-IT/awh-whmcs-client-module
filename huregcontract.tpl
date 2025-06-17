@@ -76,33 +76,20 @@ $conntract = '
 				<td>' . $owner['address'] . '</td>
 			</tr>
 			<tr>
-				<td>' . $whmcs->get_lang("clientareaphonenumber") . ':</td>
+				<td>' . $whmcs->get_lang("awh_phone") . ':</td>
 				<td>' . $owner['phone'] . '</td>
 			</tr>
 			<tr>
-				<td>' . $whmcs->get_lang('clientareaemail') . ':</td>
+				<td>' . $whmcs->get_lang('awh_mail') . ':</td>
+				<td>' . $owner['email'] . '</td>
+			</tr>
+			<tr>
+				<td>' . $whmcs->get_lang('awh_factor_mail') . ':</td>
 				<td>' . $owner['email'] . '</td>
 			</tr>
 		</table>
 		<h3>' . $whmcs->get_lang('awh_admincontact') . '</h3>
-		<table>
-			<tr>
-				<td style="width: 20%;">' . $whmcs->get_lang('contactname') . ':</td>
-				<td>' . $admin['name'] . '</td>
-			</tr>
-			<tr>
-				<td>' . $whmcs->get_lang('domaindnsaddress') . ':</td>
-				<td>' . $admin['address'] . '</td>
-			</tr>
-			<tr>
-				<td>' . $whmcs->get_lang("clientareaphonenumber") . ':</td>
-				<td>' . $admin['phone'] . '</td>
-			</tr>
-			<tr>
-				<td>' . $whmcs->get_lang('clientareaemail') . ':</td>
-				<td>' . $admin['email'] . '</td>
-			</tr>
-		</table>
+		<p>' . $whmcs->get_lang('awh_admincontact_declaration') . '</p>
 
 		<hr/>
 		<p>' . $whmcs->get_lang('awh_preamble') . '</p>

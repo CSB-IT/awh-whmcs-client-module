@@ -15,7 +15,8 @@ $_LANG['awh_witness'] = "Witness";
 $_LANG['awh_signature'] = "Signature";
 $_LANG['awh_ietldadditional'] = "Identifier of the owner";
 $_LANG['awh_ownercontact'] = "Domain owner";
-$_LANG['awh_admincontact'] = "Admin contact";
+$_LANG['awh_admincontact'] = "Administrative contact person";
+$_LANG['awh_admincontact_declaration'] = "Same person as the domain owner.";
 
 $_LANG['awh_legaltype'] = "Legal type";
 $_LANG['awh_legaltype_dropdown']['Individual'] = "Individual";
@@ -33,6 +34,9 @@ $_LANG['awh_idnumber'] = "ID number";
 $_LANG['awh_ftype'] = "Confirmation type";
 $_LANG['awh_1f'] = "Single factor (Email)";
 $_LANG['awh_2f'] = "Two factor (Email + SMS)";
+$_LANG['awh_factor_mail'] = "Confirmation procedure factor email";
+$_LANG['awh_mail'] = "Notification email address";
+$_LANG['awh_phone'] = "Notification phone number";
 
 $_LANG['awh_info'] = "Infos";
 $_LANG['awh_rules'] = "Rules";

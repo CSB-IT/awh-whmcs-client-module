@@ -360,7 +360,6 @@ function awh_TransferDomain($params) {
 			return array(
 				'error' => "Átregisztrációhoz EPP / Auth kód megadása szükséges",
 			);
-			exit;
 		}
 
 	}
@@ -486,9 +485,8 @@ function awh_Sync($params) {
 		return array( "error" => $result['message'] );
 	}
 
-	if ($result["domains"]["domain"][0]["expirydate"]) {
+	if ( $result["domains"]["domain"][0]["expirydate"] && $result["domains"]["domain"][0]["expirydate"] != '0000-00-00') {
 		$returndata = array();
-		$returndata['expirydate'] = $result["domains"]["domain"][0]["expirydate"];
 
 		switch ($result["domains"]["domain"][0]["status"]) {
 			case 'Transferred Away':
@@ -504,6 +502,7 @@ function awh_Sync($params) {
 				break;
 			case 'Active':
 				$returndata['active'] = true;
+				$returndata['expirydate'] = $result["domains"]["domain"][0]["expirydate"];
 				break;
 		}
 

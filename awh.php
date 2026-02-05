@@ -355,11 +355,8 @@ function awh_TransferDomain($params) {
 			}
 		}
 		
-		if ( !empty($postfields['eppcode']) || $postfields['eppcode'] == '-' ) {
+		if ( !file_exists($params['contractPath'] . $domainname . '.pdf') && empty($postfields['eppcode']) ) {
 			awh_huregcontract($params);
-			return array(
-				'error' => "Átregisztrációhoz EPP / Auth kód megadása szükséges",
-			);
 		}
 
 	}

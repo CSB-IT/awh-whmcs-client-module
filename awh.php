@@ -894,7 +894,7 @@ function awh_GetEPPCode($params){
 
 }
 
-function registrarmodule_GetRegistrarLock($params){
+function awh_GetRegistrarLock($params){
 
 	if (!$params['Username']) {
 		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );

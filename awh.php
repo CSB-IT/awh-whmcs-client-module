@@ -125,22 +125,19 @@ function awh_RegisterDomain($params) {
 		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
 	}
 
-	if ( $params['tld'] == "hu" || $params['tld'] == "co.hu" ) {
+	if ( $params['tld'] == "hu" || $params['tld'] == "co.hu" || $params['tld'] == "org.hu" ) {
 
 		if ( $params['additionalfields']['owernerType'] == "Individual" ) {
 
 			if ( empty($params['additionalfields']['idNumber']) ) {
-				sendMessage("Domain Registration Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó személyi igazolvány szám."));
 				return array( "error" => "Missing ID number" );
 			}
 
 		} elseif ( $params['additionalfields']['owernerType'] == "Sole Trader" || $params['additionalfields']['owernerType'] == "Company" ) {
 
 			if ( empty($params["companyname"]) ) {
-				sendMessage("Domain Registration Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó cégnév"));
 				return array( "error" => "Missing company name" );
 			} elseif ( empty($params['additionalfields']['VATNumber']) ) {
-				sendMessage("Domain Registration Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó adószám"));
 				return array( "error" => "Missing VAT number" );
 			}
 		}
@@ -225,17 +222,17 @@ function awh_TransferDomain($params) {
 		if ( $params['additionalfields']['owernerType'] == "Individual" ) {
 
 			if ( empty($params['additionalfields']['idNumber']) ) {
-				sendMessage("Domain Registration Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó személyi igazolvány szám."));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó személyi igazolvány szám."));
 				return array( "error" => "Missing ID number" );
 			}
 
 		} elseif ( $params['additionalfields']['owernerType'] == "Sole Trader" || $params['additionalfields']['owernerType'] == "Company" ) {
 
 			if ( empty($params["companyname"]) ) {
-				sendMessage("Domain Registration Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó cégnév"));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó cégnév"));
 				return array( "error" => "Missing company name" );
 			} elseif ( empty($params['additionalfields']['VATNumber']) ) {
-				sendMessage("Domain Registration Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó adószám"));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó adószám"));
 				return array( "error" => "Missing VAT number" );
 			}
 		}

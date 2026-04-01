@@ -47,6 +47,18 @@ function awh_getConfigArray() {
 	return $configarray;
 }
 
+function awh_ClientAreaCustomButtonArray($params) {
+
+    $menu = [];
+
+	if ( $params['tld'] == "hu" ) {
+    	$menu[Lang::trans('awh_registry_notification')] = 'notifications';
+	}
+
+    return $menu;
+
+}
+
 function awh_SaveNameservers($params) {
 	if (!$params['Username']) {
 		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
@@ -802,6 +814,48 @@ function awh_GetDomainInformation(array $params) {
 				],
 			]
 		);
+
+}
+
+function awh_notifications($params) {
+
+	checkContactPermission("managedomains");
+
+	$domainname = $params['original']['sld'] . "." . $params['tld'];
+
+	if (!$params['Username']) {
+		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	if (!$params['Password']) {
+		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+    $request = \WHMCS\Http\Message\ServerRequest::fromGlobals();
+
+	$moduleUrl = 'clientarea.php?action=domaindetails&id=' . $params['domainid'] . '&modop=custom&a=notifications' . generate_token('link');
+
+	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
+	$postfields['responsetype'] = "json";
+	$postfields['username'] = $params['Username'];
+	$postfields['password'] = $params['Password'];
+	$postfields['action'] = "huregGetDomainNotifications";
+	$postfields['domain'] = $domainname;
+	$result = awh_SendCommand($postfields);
+
+	$templateVars = $result['vars'];
+	$templateVars['domainId'] = $params['domainid'];
+	$templateVars['success'] = $_REQUEST['success'] ?? null;
+
+	return array(
+		'templatefile' => 'notifications',
+		'breadcrumb' => array(
+			$moduleUrl => 'Nyilvántartói értesítések',
+		),
+		'requirelogin' => true,
+		'vars' => $templateVars
+	);
 
 }
 

@@ -57,6 +57,7 @@ function awh_SaveNameservers($params) {
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
@@ -93,6 +94,7 @@ function awh_GetNameservers($params) {
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
@@ -145,6 +147,7 @@ function awh_RegisterDomain($params) {
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
 	$postfields['responsetype'] = "json";
@@ -179,6 +182,7 @@ function awh_RegisterDomain($params) {
 	$ownerID = $ContactResult['contactid'];
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
@@ -244,6 +248,7 @@ function awh_TransferDomain($params) {
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
 	$postfields['responsetype'] = "json";
@@ -282,6 +287,7 @@ function awh_TransferDomain($params) {
 	$ownerID = $ContactResult['contactid'];
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
@@ -319,6 +325,7 @@ function awh_TransferSync($params) {
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
@@ -353,6 +360,7 @@ function awh_Sync($params) {
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
@@ -402,6 +410,7 @@ function awh_RenewDomain($params) {
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
@@ -637,7 +646,7 @@ function awh_isDefaultRegistrar($tld) {
 
 function awh_SendCommand($postfields, $method = "POST", $nodecode = false) {
 
-	if ($params['TestMode']) {
+	if ($postfields['TestMode']) {
 		$url = "https://dev-portal.awh.hu/api/api.php";
 	}
 	else {
@@ -712,6 +721,7 @@ function awh_GetTldPricing(array $params) {
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
@@ -751,6 +761,7 @@ function awh_GetEPPCode($params){
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
@@ -784,6 +795,7 @@ function awh_GetRegistrarLock($params){
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];

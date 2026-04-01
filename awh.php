@@ -1,6 +1,6 @@
 <?php
 
-// Version: 20250408
+// Version: 202604
 
 if (!defined("WHMCS"))
 		die("This file cannot be accessed directly");
@@ -459,68 +459,45 @@ function awh_GetContactDetails($params) {
 		return array( "error" => $result['message'] );
 	}
 
-	$values["Registrant"]["Company Name"] = $result["Registrant"]["Company_Name"];
-	$values["Registrant"]["Full Name"] = $result["Registrant"]["Full_Name"];
-	$values["Registrant"]["Address 1"] = $result["Registrant"]["Address_1"];
-	$values["Registrant"]["Address 2"] = $result["Registrant"]["Address_2"];
-	$values["Registrant"]["Postcode"] = $result["Registrant"]["Postcode"];
-	$values["Registrant"]["City"] = $result["Registrant"]["City"];
-	$values["Registrant"]["Country"] =  $result["Registrant"]["Country"];
-	$values["Registrant"]["Email Address"] = $result["Registrant"]["Email"];
-	if ( $result["Registrant"]["Phone"] ) {
-		$values["Registrant"]["Phone"] = $result["Registrant"]["Phone"];
-	} else {
-		$values["Registrant"]["Phone"] = "+" . $result["Registrant"]["Phone_Prefix"] . "." . $result["Registrant"]["Phone_Number"];
+	unset($result['result']);
+
+	foreach ( $result as $contactType => $contactData ) {
+
+		$contacts[$contactType] = array();
+
+		foreach ( $contactData as $type => $value ) {
+			$contacts[$contactType][str_replace("_", " ", $type)] = $value;
+		}
+
 	}
 
-	if ( $values["Admin"] ) {
-		$values["Admin"]["Company Name"] = $result["Admin"]["Company_Name"];
-		$values["Admin"]["Full Name"] = $result["Admin"]["Full_Name"];
-		$values["Admin"]["Address 1"] = $result["Admin"]["Address_1"];
-		$values["Admin"]["Address 2"] = $result["Admin"]["Address_2"];
-		$values["Admin"]["Postcode"] = $result["Admin"]["Postcode"];
-		$values["Admin"]["City"] = $result["Admin"]["City"];
-		$values["Admin"]["Country"] =  $result["Admin"]["Country"];
-		$values["Admin"]["Email Address"] = $result["Admin"]["Email"];
-		if ( $result["Admin"]["Phone"] ) {
-			$values["Admin"]["Phone"] = $result["Admin"]["Phone"];
-		} else {
-			$values["Admin"]["Phone"] = "+" . $result["Admin"]["Phone_Prefix"] . "." . $result["Admin"]["Phone_Number"];
+	return $contacts;
+}
+
+function awh_SaveContactDetails($params) {
+	
+	$domainname = $params['original']['sld'] . "." . $params['tld'];
+
+	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
+	$postfields['responsetype'] = "json";
+	$postfields['username'] = $params['Username'];
+	$postfields['password'] = $params['Password'];
+	$postfields["action"] = "DomainUpdateWhoisInfo";
+	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
+
+    $xml = new SimpleXMLElement("<contactdetails/>");
+
+	foreach ($params['original']['contactdetails'] as $contactType => $details) {
+		$contact = $xml->addChild(str_replace(" ", "_", $contactType));
+		foreach ($details as $key => $value) {
+			$contact->addChild(str_replace(" ", "_", $key), $value);
 		}
 	}
 
-	if ( $values["Technical"] ) {
-		$values["Technical"]["Company Name"] = $result["Technical"]["Company_Name"];
-		$values["Technical"]["Full Name"] = $result["Technical"]["Full_Name"];
-		$values["Technical"]["Address 1"] = $result["Technical"]["Address_1"];
-		$values["Technical"]["Address 2"] = $result["Technical"]["Address_2"];
-		$values["Technical"]["Postcode"] = $result["Technical"]["Postcode"];
-		$values["Technical"]["City"] = $result["Technical"]["City"];
-		$values["Technical"]["Country"] =  $result["Technical"]["Country"];
-		$values["Technical"]["Email Address"] = $result["Technical"]["Email"];
-		if ( $result["Technical"]["Phone"] ) {
-			$values["Technical"]["Phone"] = $result["Technical"]["Phone"];
-		} else {
-			$values["Technical"]["Phone"] = "+" . $result["Technical"]["Phone_Prefix"] . "." . $result["Technical"]["Phone_Number"];
-		}
-	}
+	$postfields['contacts_xml'] = base64_encode(html_entity_decode($xml->asXML(), ENT_NOQUOTES, 'UTF-8'));
+	$result = awh_SendCommand($postfields);
 
-	if ( $values["Billing"] ) {
-		$values["Billing"]["Company Name"] = $result["Billing"]["Company_Name"];
-		$values["Billing"]["Full Name"] = $result["Billing"]["Full_Name"];
-		$values["Billing"]["Address 1"] = $result["Billing"]["Address_1"];
-		$values["Billing"]["Address 2"] = $result["Billing"]["Address_2"];
-		$values["Billing"]["Postcode"] = $result["Billing"]["Postcode"];
-		$values["Billing"]["City"] = $result["Billing"]["City"];
-		$values["Billing"]["Country"] =  $result["Billing"]["Country"];
-		$values["Billing"]["Email Address"] = $result["Billing"]["Email"];
-		if ( $result["Billing"]["Phone"] ) {
-			$values["Billing"]["Phone"] = $result["Billing"]["Phone"];
-		} else {
-			$values["Billing"]["Phone"] = "+" . $result["Billing"]["Phone_Prefix"] . "." . $result["Billing"]["Phone_Number"];
-		}
-	}
-	return $values;
 }
 
 function awh_huregcontract($params) {
@@ -653,19 +630,13 @@ function awh_SendCommand($postfields, $method = "POST", $nodecode = false) {
 		$postfields['url'] = $url;
 	}
 	else {
-		$postfield = "";
-		foreach ($postfields as $field => $data) {
-			$postfield .= "" . $field . "=" . $data . "&";
-		}
-
-		$postfield = substr( $postfield, 0, 0 - 1 );
 		curl_setopt( $ch, CURLOPT_POST, 1 );
-		curl_setopt( $ch, CURLOPT_POSTFIELDS, $postfield );
+		curl_setopt( $ch, CURLOPT_POSTFIELDS, http_build_query($postfields) );
 	}
 	curl_setopt( $ch, CURLOPT_URL, $url );
-	curl_setopt( $ch, CURLOPT_TIMEOUT, 100 );
-	curl_setopt( $ch, CURLOPT_SSL_VERIFYPEER, 0 );
-	curl_setopt( $ch, CURLOPT_SSL_VERIFYHOST, 0 );
+	curl_setopt( $ch, CURLOPT_TIMEOUT, 30 );
+	curl_setopt( $ch, CURLOPT_SSL_VERIFYPEER, 1 );
+	curl_setopt( $ch, CURLOPT_SSL_VERIFYHOST, 2 );
 	curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1 );
 	$data = curl_exec( $ch );
 

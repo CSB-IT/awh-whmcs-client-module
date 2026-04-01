@@ -52,6 +52,7 @@ function awh_ClientAreaCustomButtonArray($params) {
     $menu = [];
 
 	if ( $params['tld'] == "hu" ) {
+		$menu[App::get_lang("domaingeteppcode")] = 'epp';
     	$menu[Lang::trans('awh_registry_notification')] = 'notifications';
 	}
 
@@ -852,6 +853,97 @@ function awh_notifications($params) {
 		'templatefile' => 'notifications',
 		'breadcrumb' => array(
 			$moduleUrl => 'Nyilvántartói értesítések',
+		),
+		'requirelogin' => true,
+		'vars' => $templateVars
+	);
+
+}
+
+function awh_epp($params) {
+
+	checkContactPermission("managedomains");
+
+	$domainname = $params['original']['sld'] . "." . $params['tld'];
+
+	if (!$params['Username']) {
+		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	if (!$params['Password']) {
+		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	$moduleUrl = 'clientarea.php?action=domaindetails&id=' . $params['domainid'] . '&modop=custom&a=epp' . generate_token('link');
+
+	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
+	$postfields['responsetype'] = "json";
+	$postfields['username'] = $params['Username'];
+	$postfields['password'] = $params['Password'];
+	$postfields['action'] = "huregFullDomainInformation";
+	$postfields['domain'] = $domainname;
+	$result = awh_SendCommand($postfields);
+
+	$templateVars = [
+		'cancel_success' => $_REQUEST['cancel_success'] ?? null,
+	];
+
+	if ( $result['getDomainExtIsDeprecated'] == 'true') {
+		$templateVars["error"] = Lang::trans('awh_epp_document');
+	} else if ( $result['getDomainAuthInfoStatus'] ) {
+
+		$templateVars['status'] = $result['getDomainAuthInfoStatus'];
+
+		switch ($templateVars['status']) {
+			case 'ACTIVE':
+				$templateVars["eppcode"] = Lang::trans('awh_epp_sent');
+				break;
+			case 'DRAFT':
+				$templateVars["eppcode"] = 'SENT_TO_REGISTRANT';
+				break;
+			default:
+				break;
+		}
+	}
+
+	switch (filter_input(INPUT_POST, 'task')) {
+		case 'getcode':
+
+			$domains = new \WHMCS\Domains;
+			$domainData = $domains->getDomainsDatabyID($params['domainid']);
+
+			$templateVars["domainid"] = $domainData["id"];
+			$templateVars["domain"] = $domainData["domain"];
+			$success = $domains->moduleCall("GetEPPCode");
+			if (!$success) {
+				$templateVars["error"] = $domains->getLastError();
+			} else {
+				$templateVars["eppcode"] = htmlspecialchars($domains->getModuleReturn("eppcode"));
+			}
+
+			App::fqRedirect($moduleUrl);
+
+			break;
+		case 'cancel':
+
+			$postfields = array();
+			$postfields['TestMode'] = $params['TestMode'];
+			$postfields['responsetype'] = "json";
+			$postfields['username'] = $params['Username'];
+			$postfields['password'] = $params['Password'];
+			$postfields['action'] = "huregCancelEPP";
+			$postfields['domain'] = $domainname;
+			awh_SendCommand($postfields);
+
+			App::fqRedirect($moduleUrl . "&cancel_success=1");
+			break;
+	}
+
+	return array(
+		'templatefile' => 'epp',
+		'breadcrumb' => array(
+			$moduleUrl => App::get_lang("domaingeteppcode"),
 		),
 		'requirelogin' => true,
 		'vars' => $templateVars

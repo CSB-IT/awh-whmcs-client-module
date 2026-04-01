@@ -77,6 +77,7 @@ $_LANG['awh_document'] = "Document";
 $_LANG['awh_document_desc'] = "Ein auf Dokumentenbasis registrierter Domainname! An diesem Domainnamen dürfen nur begrenzte Änderungen vorgenommen werden.";
 $_LANG['awh_Incomplete'] = "Unvollständig";
 $_LANG['awh_epp_document'] = "Der Domainname entspricht nicht den Bestimmungen der geltenden Domain-Registrierungsrichtlinien und ist auf der Grundlage eines Dokuments registriert, weshalb kein EPP-Code zu ihm gehört.";
+$_LANG['awh_epp_sent'] = "Der Autorisierungscode wurde Ihnen per E-Mail zugesandt.";
 
 $_LANG['ContactIdentifierType.ID_CARD'] = "Személyi igazolvány";
 $_LANG['ContactIdentifierType.PASSPORT_NUMBER'] = "Útlevél";

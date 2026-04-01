@@ -77,6 +77,7 @@ $_LANG['awh_document'] = "Document";
 $_LANG['awh_document_desc'] = "Domain name registered on a document basis! Only limited changes can be made to the domain name.";
 $_LANG['awh_Incomplete'] = "Incomplete";
 $_LANG['awh_epp_document'] = "The domain name does not comply with the provisions of the current Domain Registration Rules; it is registered on a document-based basis and therefore does not have an EPP code.";
+$_LANG['awh_epp_sent'] = "The authorisation code has been sent to you via email.";
 
 $_LANG['ContactIdentifierType.ID_CARD'] = "Személyi igazolvány";
 $_LANG['ContactIdentifierType.PASSPORT_NUMBER'] = "Útlevél";

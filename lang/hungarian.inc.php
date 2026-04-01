@@ -77,6 +77,7 @@ $_LANG['awh_document'] = "Dokumentum";
 $_LANG['awh_document_desc'] = "Dokumentum alapon nyilvántartott domain név! A domain neven csak korlátozott módosítások végezhetőek el.";
 $_LANG['awh_Incomplete'] = "Hiányos";
 $_LANG['awh_epp_document'] = "A domain név nem felel meg a hatályos Domainregisztrációs Szabályzatban leírtaknak, dokumentum alapon nyilvántartott, ezért nem tartozik hozzá EPP kód.";
+$_LANG['awh_epp_sent'] = "Az engedélyezési kód emailben megküldve.";
 
 $_LANG['ContactIdentifierType.ID_CARD'] = "Személyi igazolvány";
 $_LANG['ContactIdentifierType.PASSPORT_NUMBER'] = "Útlevél";

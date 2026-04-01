@@ -35,3 +35,35 @@ add_hook('ClientAreaFooterOutput', 1, function ($vars) {
     }
 
 });
+
+/** 
+ * Deprecated domain esetében figyelmeztető szöveg
+ */
+add_hook('ClientAreaDomainDetailsOutput', 99, function ($vars) {
+
+    $whmcsDomain = $vars['domain'];
+    if ($whmcsDomain->registrar == 'awh') {
+
+        $registrar = new Registrar;
+        $registrar->load('awh');
+
+        $postfields = array();
+        $postfields['TestMode'] = $registrar->getSettings()['TestMode'];
+        $postfields['responsetype'] = "json";
+        $postfields['username'] = $registrar->getSettings()['Username'];
+        $postfields['password'] = $registrar->getSettings()['Password'];
+        $postfields['action'] = "huregFullDomainInformation";
+        $postfields['domain'] = $whmcsDomain->domain;
+        $result = awh_SendCommand($postfields);
+
+        if ( $result['getDomainExtIsDeprecated'] ) {
+            $msg = Lang::trans('awh_document_desc');
+            return processSingleTemplate($registrar->findTemplate('alert.tpl'), [
+                'level' => 'warning',
+                'message' => $msg,
+            ]);
+        }
+
+    }
+
+});

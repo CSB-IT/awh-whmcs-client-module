@@ -71,4 +71,25 @@ $_LANG['awh_uk_type_dropdown']['CRC'] = "UK Corporation by Royal Charter";
 $_LANG['awh_uk_type_dropdown']['STAT'] = "UK Statutory Body";
 $_LANG['awh_uk_type_dropdown']['OTHER'] = "UK Other Entity";
 
+$_LANG['awh_registry_notification'] = "Meldungen an das Register";
+$_LANG['awh_trade'] = "Eigentümerwechsel";
+$_LANG['awh_document'] = "Document";
+$_LANG['awh_document_desc'] = "Ein auf Dokumentenbasis registrierter Domainname! An diesem Domainnamen dürfen nur begrenzte Änderungen vorgenommen werden.";
+$_LANG['awh_Incomplete'] = "Unvollständig";
+$_LANG['awh_epp_document'] = "Der Domainname entspricht nicht den Bestimmungen der geltenden Domain-Registrierungsrichtlinien und ist auf der Grundlage eines Dokuments registriert, weshalb kein EPP-Code zu ihm gehört.";
+
+$_LANG['ContactIdentifierType.ID_CARD'] = "Személyi igazolvány";
+$_LANG['ContactIdentifierType.PASSPORT_NUMBER'] = "Útlevél";
+$_LANG['ContactIdentifierType.DRIVING_LICENSE'] = "Jogosítvány";
+$_LANG['ContactIdentifierType.BIRTHDAY'] = "Születésnap";
+$_LANG['ContactIdentifierType.RESIDENCE_PERMIT'] = "Lakhatási engedély";
+$_LANG['ContactIdentifierType.TAX_IDENTIFIER'] = "Adószám";
+$_LANG['ContactIdentifierType.COMPANY_NUMBER'] = "Cégjegyzékszám";
+$_LANG['ContactIdentifierType.OTHER'] = "Egyéb";
+$_LANG['ContactIdentifierType.UNKNOWN'] = "Ismeretlen";
+
+$_LANG['awh_domaincontactidentifiertype'] = "Azonosító típusa";
+$_LANG['awh_domaincontactidentifierexpirationdate'] = "Azonosító lejárata";
+$_LANG['awh_domaincontactidentifiernumber'] = "Azonosító";
+$_LANG['awh_orderForm_domaincontactdisclaimer'] = "A következő mezők kitöltése szükséges .hu domain név regisztrációjához.";
 ?>

@@ -785,33 +785,6 @@ function awh_GetEPPCode($params){
 
 }
 
-function awh_GetRegistrarLock($params){
-
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "domaingetlockingstatus";
-	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
-	$result = awh_SendCommand($postfields);
-
-	if ( $result['lockstatus'] == 'locked') {
-		return 'locked';
-	} else {
-		return 'unlocked';
-	}
-
-}
-
 function awh_GetDomainInformation(array $params) {
 
 	$domainname = $params['original']['sld'] . "." . $params['tld'];

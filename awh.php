@@ -434,6 +434,7 @@ function awh_GetContactDetails($params) {
 	}
 
 	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
@@ -808,6 +809,52 @@ function awh_GetRegistrarLock($params){
 	} else {
 		return 'unlocked';
 	}
+
+}
+
+function awh_GetDomainInformation(array $params) {
+
+	$domainname = $params['original']['sld'] . "." . $params['tld'];
+
+	if (!$params['Username']) {
+		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	if (!$params['Password']) {
+		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
+	}
+
+	$postfields = array();
+	$postfields['TestMode'] = $params['TestMode'];
+	$postfields['responsetype'] = "json";
+	$postfields['username'] = $params['Username'];
+	$postfields['password'] = $params['Password'];
+	$postfields['action'] = "hureg_GetDomainInformation";
+	$postfields['domain'] = $domainname;
+	$result = awh_SendCommand($postfields);
+
+	if ( $result['result'] == "error" ) {
+		return array( "error" => $result['message'] );
+	}
+
+	return (new Domain)
+		->setDomain($domainname)
+		->setNameservers($result['Nameservers'])
+		->setExpiryDate(Carbon::createFromFormat('Y-m-d', $result['ExpiryDate']))
+		->setRegistrantEmailAddress($result['RegistrantEmailAddress'])
+		->setIsIrtpEnabled(true)
+		->setIrtpTransferLock($result['IrtpTransferLock'])
+		->setDomainContactChangePending($result['DomainContactChangePending'])
+		->setIrtpVerificationTriggerFields(
+			[
+				'Registrant' => [
+					'Name',
+					'Company Name',
+					'Email Address',
+					'Identifier'
+				],
+			]
+		);
 
 }
 

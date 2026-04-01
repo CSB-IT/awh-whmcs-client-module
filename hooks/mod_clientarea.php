@@ -4,6 +4,7 @@ use WHMCS\Module\Registrar\awh\Module;
 use WHMCS\Application\Support\Facades\Lang;
 use WHMCS\Module\Registrar;
 use WHMCS\Database\Capsule;
+use WHMCS\Utility\Status;
 
 const CONTACT_EXT_TYPES = ['LEGAL_PERSON', 'NATURAL_PERSON', 'UNKNOWN'];
 const CONTACT_EXT_IDENTIFIER_TYPES = ['ID_CARD', 'PASSPORT_NUMBER', 'DRIVING_LICENSE', 'BIRTHDAY', 'RESIDENCE_PERMIT', 'TAX_IDENTIFIER', 'COMPANY_NUMBER', 'OTHER', 'UNKNOWN'];
@@ -33,6 +34,46 @@ add_hook('ClientAreaFooterOutput', 1, function ($vars) {
         }
 
     }
+
+});
+
+/**
+ * Domain listában a státusz flagek között jelöljük, ha hiányos a domain
+ */
+add_hook('ClientAreaPageDomains', 1, function ($vars) {
+
+    foreach ($vars['domains'] as $index => $domain) {
+
+        if (in_array($domain['status'], [Status::ACTIVE, Status::PENDING_REGISTRATION, Status::PENDING_TRANSFER])) {
+
+            $whmcsDomain = Capsule::table('tbldomains')->find($domain['id']);
+
+            if ($whmcsDomain->registrar == 'awh') {
+                $registrar = new Registrar;
+                $registrar->load('awh');
+
+                $postfields = array();
+                $postfields['TestMode'] = $registrar->getSettings()['TestMode'];
+                $postfields['responsetype'] = "json";
+                $postfields['username'] = $registrar->getSettings()['Username'];
+                $postfields['password'] = $registrar->getSettings()['Password'];
+                $postfields['action'] = "huregFullDomainInformation";
+                $postfields['domain'] = $whmcsDomain->domain;
+                $result = awh_SendCommand($postfields);
+
+                if ( $result['getDomainExtIsRequestedIncomplete'] || $result['getDomainExtIsPendingTransferIncomplete'] ) {
+//                   $vars['domains'][$index]['statustext'] .= ' (' . Lang::trans('awh_Incomplete') . ')';
+                    $vars['domains'][$index]['statusClass'] .= ' incomplete';
+                } else if ( $result['getDomainExtIsDeprecated'] ) {
+//                  $vars['domains'][$index]['statustext'] .= ' (' . Lang::trans('awh_document') . ')';
+                    $vars['domains'][$index]['statusClass'] .= ' deprecated';
+                }
+            }
+
+        }
+    }
+
+    return $vars;
 
 });
 

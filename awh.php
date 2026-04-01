@@ -788,7 +788,7 @@ function awh_GetDomainInformation(array $params) {
 	$postfields['responsetype'] = "json";
 	$postfields['username'] = $params['Username'];
 	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "hureg_GetDomainInformation";
+	$postfields['action'] = "huregGetDomainInformation";
 	$postfields['domain'] = $domainname;
 	$result = awh_SendCommand($postfields);
 

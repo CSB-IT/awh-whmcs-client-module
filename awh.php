@@ -619,32 +619,6 @@ Szerződését hitelesítheti elektronikusan is eIDAS-nak megfelelő digitális 
 
 }
 
-function awh_getDefaultRegistrar() {
-	// Load the domain from database
-
-	$data=array();
-
-	$sql = "select extension from tbldomainpricing where autoreg='awh'";
-	$queryresult = mysql_query ($sql);
-	while ($row = mysql_fetch_array($queryresult))
-		$data[]=$row['extension'];
-
-	return $data;
-}
-
-function awh_isDefaultRegistrar($tld) {
-	// Load the domain from database
-
-	$sql = "select * from tbldomainpricing where extension='.".$tld."'";
-	$queryresult = mysql_query ($sql);
-	$data = mysql_fetch_array($queryresult);
-
-	if($data["autoreg"]=="awh")
-		return true;
-	else
-		return false;
-}
-
 function awh_SendCommand($postfields, $method = "POST", $nodecode = false) {
 
 	if ($postfields['TestMode']) {

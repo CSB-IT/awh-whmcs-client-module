@@ -1,6 +1,6 @@
 <?php
 
-// Version: 20260401
+// Version: 20260828
 
 if (!defined("WHMCS"))
 		die("This file cannot be accessed directly");
@@ -13,6 +13,9 @@ use WHMCS\Carbon;
 require_once 'dompdf/autoload.inc.php';
 use Dompdf\Dompdf;
 
+require_once __DIR__ . '/lib/ApiClient.php';
+use WHMCS\Module\Registrar\Awh\ApiClient;
+
 function awh_getConfigArray() {
 	$configarray = array(
         'FriendlyName' => [
@@ -23,15 +26,11 @@ function awh_getConfigArray() {
 			'Type' => 'System',
 			'Value' => 'aWh Domain client module',
 		],
-        'Username' => [
-            'FriendlyName' => 'aWh username',
-            'Type' => 'text',
-            'Size' => '20',
-        ],
-        'Password' => [
-            'FriendlyName' => 'aWh Password',
+        'ApiToken' => [
+            'FriendlyName' => 'API Token',
             'Type' => 'password',
-            'Size' => '25',
+            'Size' => '60',
+            'Description' => 'Bearer token for the AWH REST API',
         ],
         'contractPath' => [
             'FriendlyName' => 'Folder for generated .hu contracts',
@@ -61,84 +60,51 @@ function awh_ClientAreaCustomButtonArray($params) {
 }
 
 function awh_SaveNameservers($params) {
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
-	}
+	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
 
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
+	try {
+		$nsData = ['ns1' => $params['ns1'], 'ns2' => $params['ns2']];
+		if ($params['ns3']) {
+			$nsData['ns3'] = $params['ns3'];
+		}
+		if ($params['ns4']) {
+			$nsData['ns4'] = $params['ns4'];
+		}
+		if ($params['ns5']) {
+			$nsData['ns5'] = $params['ns5'];
+		}
 
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields["action"] = "domainupdatenameservers";
-	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
-	$postfields['ns1'] = $params['ns1'];
-	$postfields['ns2'] = $params['ns2'];
-	if ($params['ns3']) {
-		$postfields['ns3'] = $params['ns3'];
-	}
-	if ($params['ns4']) {
-		$postfields['ns4'] = $params['ns4'];
-	}
-	if ($params['ns5']) {
-		$postfields['ns5'] = $params['ns5'];
-	}
+		$api->put('/domains/' . $domain . '/nameservers', $nsData);
 
-	$result = awh_SendCommand($postfields);
-
-	if ( $result['result'] == "error" ) {
-		return array( "error" => $result['message'] );
+		return [];
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	return $values;
 }
 
 function awh_GetNameservers($params) {
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
+
+	try {
+		$result = $api->get('/domains/' . $domain . '/nameservers');
+
+		return [
+			'ns1' => $result['ns1'] ?? '',
+			'ns2' => $result['ns2'] ?? '',
+			'ns3' => $result['ns3'] ?? '',
+			'ns4' => $result['ns4'] ?? '',
+			'ns5' => $result['ns5'] ?? '',
+		];
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "domaingetnameservers";
-	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
-	$result = awh_SendCommand($postfields);
-
-	if ( $result['result'] == "error" ) {
-		return array( "error" => $result['message'] );
-	}
-
-	$values["ns1"] = $result["ns1"];
-	$values["ns2"] = $result["ns2"];
-	$values["ns3"] = $result["ns3"];
-	$values["ns4"] = $result["ns4"];
-	$values["ns5"] = $result["ns5"];
-
-	$values['error'] = $error;
-	return $values;
-
 }
 
 function awh_RegisterDomain($params) {
-
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
+	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
 
 	if ( $params['tld'] == "hu" || $params['tld'] == "co.hu" || $params['tld'] == "org.hu" ) {
 
@@ -159,80 +125,62 @@ function awh_RegisterDomain($params) {
 
 	}
 
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['responsetype'] = "json";
-	$postfields['action'] = "getcontacts";
-	$postfields['email'] = $params["email"];
+	try {
+		// Check if contact already exists
+		$contactData = $api->get('/contacts', ['email' => $params['email']]);
 
-	$ContactCheck = awh_SendCommand($postfields);
-	if ( $ContactCheck['result'] == "success" && $ContactCheck['totalresults'] == "1" ) {
-		$postfields['action'] = "updatecontact";
-		$postfields["contactid"] = $ContactCheck['contacts']['contact'][0]['id'];
-	} elseif ( $ContactCheck['result'] == "success" && $ContactCheck['totalresults'] == "0" ) {
-		$postfields['action'] = "addcontact";
+		$contactFields = [
+			'firstname' => $params['firstname'],
+			'lastname' => $params['lastname'],
+			'email' => $params['email'],
+			'address1' => $params['address1'],
+			'address2' => $params['address2'],
+			'city' => $params['city'],
+			'state' => $params['state'],
+			'postcode' => $params['postcode'],
+			'country' => $params['country'],
+			'phonenumber' => $params['phonenumber'],
+			'companyname' => $params['companyname'],
+		];
+
+		if ($contactData['totalresults'] == 1) {
+			$existingId = $contactData['contacts']['contact'][0]['id'];
+			$contactResult = $api->patch('/contacts/' . $existingId, $contactFields);
+			$ownerID = $contactResult['contactid'];
+		} else {
+			$contactResult = $api->post('/contacts', $contactFields);
+			$ownerID = $contactResult['contactid'];
+		}
+
+		// Place the order
+		$orderBody = [
+			'domain' => [$domain],
+			'domaintype' => ['register'],
+			'regperiod' => [$params['regperiod']],
+			'domainfields' => [base64_encode(serialize($params['additionalfields']))],
+			'nameserver1' => $params['ns1'],
+			'nameserver2' => $params['ns2'],
+			'contactid' => $ownerID,
+		];
+		if ($params['ns3']) {
+			$orderBody['nameserver3'] = $params['ns3'];
+		}
+		if ($params['ns4']) {
+			$orderBody['nameserver4'] = $params['ns4'];
+		}
+
+		$api->post('/orders', $orderBody);
+
+		return [];
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	$postfields['firstname'] = $params["firstname"];
-	$postfields['lastname'] = $params["lastname"];
-	$postfields['email'] = $params["email"];
-	$postfields['address1'] = $params["address1"];
-	$postfields['address2'] = $params["address2"];
-	$postfields['city'] = $params["city"];
-	$postfields['state'] = $params["state"];
-	$postfields['postcode'] = $params["postcode"];
-	$postfields['country'] = $params["country"];
-	$postfields['phonenumber'] = $params["phonenumber"];
-	$postfields['companyname'] = $params["companyname"];
-
-	$ContactResult = awh_SendCommand($postfields);
-	if ( $ContactResult['result'] == "error" ) {
-		return array( "error" => $ContactResult['message'] );
-	}
-
-	$ownerID = $ContactResult['contactid'];
-
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "addorder";
-	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
-	$postfields["domaintype"] = "register";
-	$postfields["regperiod"] = $params['regperiod'];
-	$postfields['domainfields'] = base64_encode(serialize($params['additionalfields']));
-	$postfields['nameserver1'] = $params['ns1'];
-	$postfields['nameserver2'] = $params['ns2'];
-	if ($params['ns3']) {
-		$postfields['nameserver3'] = $params['ns3'];
-	}
-	if ($params['ns4']) {
-		$postfields['nameserver4'] = $params['ns4'];
-	}
-	$postfields['contactid'] = $ownerID;
-
-	$result = awh_SendCommand($postfields);
-	if ( $result['result'] == "error" ) {
-		return array( "error" => $result['message'] );
-	} elseif ( !isset($result['result']) ) {
-		return array( "error" => $result );
-	}
-
-	return $values;
 }
 
 function awh_TransferDomain($params) {
-
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
+	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$domainname = $domain;
+	$api = ApiClient::fromParams($params);
 
 	if ( $params['tld'] == "hu" || $params['tld'] == "co.hu" ) {
 
@@ -254,274 +202,209 @@ function awh_TransferDomain($params) {
 			}
 		}
 
-		$postfields = array();
-		$postfields['TestMode'] = $params['TestMode'];
-		$postfields['username'] = $params['Username'];
-		$postfields['password'] = $params['Password'];
-		$postfields['responsetype'] = "json";
-		$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
-		$postfields['action'] = "huregDomainCheck";
-		$result = awh_SendCommand($postfields);
+		try {
+			$result = $api->get('/domains/' . $domain . '/hureg/check');
 
-		$domain_deprecated = $result['getDomainExtIsDeprecated'];
-		$domain_transferlock = $result['getDomainExtIsTransferLocked'];
-		$domain_registrylock = $result['getDomainExtIsRegistryLocked'];
+			$domain_deprecated = $result['getDomainExtIsDeprecated'];
+			$domain_transferlock = $result['getDomainExtIsTransferLocked'];
+			$domain_registrylock = $result['getDomainExtIsRegistryLocked'];
 
-		if ( $domain_deprecated ) {
-			if ( !file_exists($params['contractPath'] . $domainname . '.pdf')  ) {
-				awh_huregcontract($params);
+			if ( $domain_deprecated ) {
+				if ( !file_exists($params['contractPath'] . $domainname . '.pdf')  ) {
+					awh_huregcontract($params);
+				}
+			} elseif ( $domain_transferlock ) {
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Zárolt domain név"));
+				return array( "error" => "Transfer locked domain (T1)" );
+			} elseif ( $domain_registrylock ) {
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Zárolt domain név"));
+				return array( "error" => "Registry locked domain (T3)" );
+			} elseif ( !$domain_deprecated && empty($params['eppcode']) ) {
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Faktoros domain név, hiányzó EPP / Auth kód"));
+				return array( "error" => "Missing EPP code (T2)" );
 			}
-		} elseif ( $domain_transferlock ) {
-			sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Zárolt domain név"));
-			return array( "error" => "Transfer locked domain (T1)" );
-		} elseif ( $domain_registrylock ) {
-			sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Zárolt domain név"));
-			return array( "error" => "Registry locked domain (T3)" );
-		} elseif ( !$domain_deprecated && empty($params['eppcode']) ) {
-			sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Faktoros domain név, hiányzó EPP / Auth kód"));
-			return array( "error" => "Missing EPP code (T2)" );
+		} catch (\Exception $e) {
+			return ['error' => $e->getMessage()];
 		}
 
 	}
 
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['responsetype'] = "json";
-	$postfields['action'] = "getcontacts";
-	$postfields['email'] = $params["email"];
+	try {
+		// Check if contact already exists
+		$contactData = $api->get('/contacts', ['email' => $params['email']]);
 
-	$ContactCheck = awh_SendCommand($postfields);
-	if ( $ContactCheck['result'] == "success" && $ContactCheck['totalresults'] == "1" ) {
-		$postfields['action'] = "updatecontact";
-		$postfields['contactid'] = $ContactCheck['contacts']['contact'][0]['id'];
-	} elseif ( $ContactCheck['result'] == "success" && $ContactCheck['totalresults'] == "0" ) {
-		$postfields['action'] = "addcontact";
+		$contactFields = [
+			'firstname' => $params['firstname'],
+			'lastname' => $params['lastname'],
+			'email' => $params['email'],
+			'address1' => $params['address1'],
+			'address2' => $params['address2'],
+			'city' => $params['city'],
+			'state' => $params['state'],
+			'postcode' => $params['postcode'],
+			'country' => $params['country'],
+			'companyname' => $params['companyname'],
+		];
+
+		if ($params['country'] == 'HU') {
+			$contactFields['phonenumber'] = '36' . substr(preg_replace('/[^0-9]/', '', $params['phonenumber']), -9);
+		} else {
+			$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted']);
+		}
+
+		if ($contactData['totalresults'] == 1) {
+			$existingId = $contactData['contacts']['contact'][0]['id'];
+			$contactResult = $api->patch('/contacts/' . $existingId, $contactFields);
+			$ownerID = $contactResult['contactid'];
+		} else {
+			$contactResult = $api->post('/contacts', $contactFields);
+			$ownerID = $contactResult['contactid'];
+		}
+
+		// Place the order
+		$orderBody = [
+			'domain' => [$domain],
+			'domaintype' => ['transfer'],
+			'regperiod' => [$params['regperiod']],
+			'eppcode' => [$params['transfersecret']],
+			'domainfields' => [base64_encode(serialize($params['additionalfields']))],
+			'nameserver1' => $params['ns1'],
+			'nameserver2' => $params['ns2'],
+			'contactid' => $ownerID,
+		];
+		if ($params['ns3']) {
+			$orderBody['nameserver3'] = $params['ns3'];
+		}
+		if ($params['ns4']) {
+			$orderBody['nameserver4'] = $params['ns4'];
+		}
+
+		$api->post('/orders', $orderBody);
+
+		return [];
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	$postfields['firstname'] = $params["firstname"];
-	$postfields['lastname'] = $params["lastname"];
-	$postfields['email'] = $params["email"];
-	$postfields['address1'] = $params["address1"];
-	$postfields['address2'] = $params["address2"];
-	$postfields['city'] = $params["city"];
-	$postfields['state'] = $params["state"];
-	$postfields['postcode'] = $params["postcode"];
-	$postfields['country'] = $params["country"];
-	if ($params["country"] == "HU"){
-		$postfields['phonenumber'] = "36" . substr(preg_replace("/[^0-9]/","",$params["phonenumber"]), -9);
-	} else {
-		$postfields['phonenumber'] = preg_replace("/[^0-9]/","",$params["phonenumberformatted"]);
-	}
-	$postfields['companyname'] = $params["companyname"];
-
-	$ContactResult = awh_SendCommand($postfields);
-	if ( $ContactResult['result'] == "error" ) {
-		return array( "error" => $ContactResult['message'] );
-	}
-
-	$ownerID = $ContactResult['contactid'];
-
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "addorder";
-	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
-	$postfields["domaintype"] = "transfer";
-	$postfields["regperiod"] = $params['regperiod'];
-	$postfields['eppcode'] = $params['transfersecret'];
-	$postfields['domainfields'] = base64_encode(serialize($params['additionalfields']));
-	$postfields['nameserver1'] = $params['ns1'];
-	$postfields['nameserver2'] = $params['ns2'];
-	if ($params['ns3']) {
-		$postfields['nameserver3'] = $params['ns3'];
-	}
-	if ($params['ns4']) {
-		$postfields['nameserver4'] = $params['ns4'];
-	}
-	$postfields['contactid'] = $ownerID;
-
-	$result = awh_SendCommand($postfields);
-	if ( $result['result'] == "error" ) {
-		return array( "error" => $result['message'] );
-	}
-
-	return $values;
 }
 
 function awh_TransferSync($params) {
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	$domain = $params['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
+
+	try {
+		$result = $api->get('/domains', ['domain' => $domain]);
+
+		if (!empty($result['domains']['domain'][0]['status'])
+			&& $result['domains']['domain'][0]['status'] == 'Active'
+			&& !empty($result['domains']['domain'][0]['expirydate'])
+			&& $result['domains']['domain'][0]['expirydate'] != '0000-00-00'
+		) {
+			return [
+				'completed' => true,
+				'expirydate' => $result['domains']['domain'][0]['expirydate'],
+			];
+		}
+
+		return [];
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "getclientsdomains";
-	$postfields['domain'] = $params['sld'] . "." . $params['tld'];
-	$result = awh_SendCommand($postfields);
-
-	if ( $result['result'] == "error" ) {
-		return array( "error" => $result['message'] );
-	}
-
-	if (!empty($result["domains"]["domain"][0]["status"]) && $result["domains"]["domain"][0]["status"] == 'Active' && !empty($result["domains"]["domain"][0]["expirydate"]) && $result["domains"]["domain"][0]["expirydate"] != '0000-00-00'
-	) {
-
-		return [
-			'completed' => true,
-			'expirydate' => $result["domains"]["domain"][0]["expirydate"],
-		];
-	}
-
-	return [];
-
 }
 
 function awh_Sync($params) {
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
-	}
+	$domain = $params['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
 
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
+	try {
+		$result = $api->get('/domains', ['domain' => $domain]);
 
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "getclientsdomains";
-	$postfields['domain'] = $params['sld'] . "." . $params['tld'];
-	$result = awh_SendCommand($postfields);
+		if ( $result['domains']['domain'][0]['expirydate'] && $result['domains']['domain'][0]['expirydate'] != '0000-00-00') {
+			$returndata = array();
 
-	if ( $result['result'] == "error" ) {
-		return array( "error" => $result['message'] );
-	}
+			switch ($result['domains']['domain'][0]['status']) {
+				case 'Transferred Away':
+					$returndata['transferredAway'] = true;
+					break;
+				case 'Cancelled':
+					$returndata['cancelled'] = true;
+					break;
+				case 'Expired':
+				case 'Redemption':
+				case 'Grace':
+					$returndata['expired'] = true;
+					break;
+				case 'Active':
+					$returndata['active'] = true;
+					$returndata['expirydate'] = $result['domains']['domain'][0]['expirydate'];
+					break;
+			}
 
-	if ( $result["domains"]["domain"][0]["expirydate"] && $result["domains"]["domain"][0]["expirydate"] != '0000-00-00') {
-		$returndata = array();
-
-		switch ($result["domains"]["domain"][0]["status"]) {
-			case 'Transferred Away':
-				$returndata['transferredAway'] = true;
-				break;
-			case 'Cancelled':
-				$returndata['cancelled'] = true;
-				break;
-			case 'Expired':
-			case 'Redemption':
-			case 'Grace':
-				$returndata['expired'] = true;
-				break;
-			case 'Active':
-				$returndata['active'] = true;
-				$returndata['expirydate'] = $result["domains"]["domain"][0]["expirydate"];
-				break;
+			return $returndata;
 		}
 
-		return $returndata;
+		return array( "error" => "No expiry date returned" );
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	return array( "error" => "No expiry date returned" );
-
 }
 
 function awh_RenewDomain($params) {
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
+
+	try {
+		$api->post('/orders', [
+			'domainrenewals' => [$domain => $params['regperiod']],
+		]);
+
+		return [];
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "addorder";
-	$postfields['domainrenewals[' . $params['original']['sld'] . "." . $params['tld'] . ']'] = $params['regperiod'];
-	$result = awh_SendCommand($postfields);
-
-	if ( $result['result'] == "error" ) {
-		return array( "error" => $result['message'] );
-	}
-
 }
 
 function awh_GetContactDetails($params) {
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
-	}
+	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
 
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
+	try {
+		$result = $api->get('/domains/' . $domain . '/whois');
 
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields["action"] = "domaingetwhoisinfo";
-	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
-	$result = awh_SendCommand($postfields);
-
-	if ( $result['result'] == "error" ) {
-		return array( "error" => $result['message'] );
-	}
-
-	unset($result['result']);
-
-	foreach ( $result as $contactType => $contactData ) {
-
-		$contacts[$contactType] = array();
-
-		foreach ( $contactData as $type => $value ) {
-			$contacts[$contactType][str_replace("_", " ", $type)] = $value;
+		$contacts = [];
+		foreach ( $result as $contactType => $contactData ) {
+			$contacts[$contactType] = array();
+			foreach ( $contactData as $type => $value ) {
+				$contacts[$contactType][str_replace("_", " ", $type)] = $value;
+			}
 		}
 
+		return $contacts;
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	return $contacts;
 }
 
 function awh_SaveContactDetails($params) {
-	
-	$domainname = $params['original']['sld'] . "." . $params['tld'];
+	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
 
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields["action"] = "DomainUpdateWhoisInfo";
-	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
+	try {
+		$xml = new SimpleXMLElement("<contactdetails/>");
 
-    $xml = new SimpleXMLElement("<contactdetails/>");
-
-	foreach ($params['original']['contactdetails'] as $contactType => $details) {
-		$contact = $xml->addChild(str_replace(" ", "_", $contactType));
-		foreach ($details as $key => $value) {
-			$contact->addChild(str_replace(" ", "_", $key), $value);
+		foreach ($params['original']['contactdetails'] as $contactType => $details) {
+			$contact = $xml->addChild(str_replace(" ", "_", $contactType));
+			foreach ($details as $key => $value) {
+				$contact->addChild(str_replace(" ", "_", $key), $value);
+			}
 		}
+
+		$base64xml = base64_encode(html_entity_decode($xml->asXML(), ENT_NOQUOTES, 'UTF-8'));
+		$api->put('/domains/' . $domain . '/whois', ['contacts_xml' => $base64xml]);
+
+		return [];
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	$postfields['contacts_xml'] = base64_encode(html_entity_decode($xml->asXML(), ENT_NOQUOTES, 'UTF-8'));
-	$result = awh_SendCommand($postfields);
-
 }
 
 function awh_huregcontract($params) {
@@ -633,317 +516,186 @@ Szerződését hitelesítheti elektronikusan is eIDAS-nak megfelelő digitális 
 
 }
 
-function awh_SendCommand($postfields, $method = "POST", $nodecode = false) {
-
-	if ($postfields['TestMode']) {
-		$url = "https://dev-portal.awh.hu/api/api.php";
-	}
-	else {
-		$url = "https://portal.awh.hu/api/api.php";
-	}
-
-	$ch = curl_init();
-
-	if ($method == "GET") {
-		$url .= "?";
-		foreach ($postfields as $field => $data) {
-			$url .= "" . $field . "=" . rawurlencode( $data ) . "&";
-		}
-
-		$url = substr( $url, 0, 0 - 1 );
-		$postfields['url'] = $url;
-	}
-	else {
-		curl_setopt( $ch, CURLOPT_POST, 1 );
-		curl_setopt( $ch, CURLOPT_POSTFIELDS, http_build_query($postfields) );
-	}
-	curl_setopt( $ch, CURLOPT_URL, $url );
-	curl_setopt( $ch, CURLOPT_TIMEOUT, 30 );
-	curl_setopt( $ch, CURLOPT_SSL_VERIFYPEER, 1 );
-	curl_setopt( $ch, CURLOPT_SSL_VERIFYHOST, 2 );
-	curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1 );
-	$data = curl_exec( $ch );
-
-	if (curl_errno( $ch )) {
-		$ip = awh_GetIP();
-		$ip2 = (isset( $_SERVER['SERVER_ADDR'] ) ? $_SERVER['SERVER_ADDR'] : $_SERVER['LOCAL_ADDR']);
-		$result['response']['status'] = "ERROR";
-		$result['response']['message'] = "CURL Error: " . curl_errno( $ch ) . " - " . curl_error( $ch ) . ( " (IP: " . $ip . " & " . $ip2 . ")" );
-	}
-	else {
-		if ( $nodecode ) {
-			$result = $data;
-		}
-		else {
-			$result = json_decode( $data, true );
-		}
-	}
-
-	curl_close( $ch );
-	logModuleCall( "awh", "" . $postfields["action"], $postfields, $data, $result, array( $params['Username'], $params['Password'] ) );
-	return $result;
-}
-
-function awh_GetIP() {
-	$ch = curl_init();
-	curl_setopt( $ch, CURLOPT_URL, "http://www.whmcs.com/getip/" );
-	curl_setopt( $ch, CURLOPT_RETURNTRANSFER, 1 );
-	$contents = curl_exec( $ch );
-	curl_close( $ch );
-	return $contents;
-}
-
 function awh_GetTldPricing(array $params) {
+	$api = ApiClient::fromParams($params);
 
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	try {
+		$apiresults = $api->get('/tlds');
+
+		$results = new ResultsList;
+
+		foreach ($apiresults['pricing'] as $key => $extension) {
+
+			if ( $key != "hu" ) {
+				$item = (new ImportItem)
+					->setExtension($key)
+					->setMinYears('1')
+					->setMaxYears(count($extension['register']))
+					->setRegisterPrice(number_format($extension['register']['1'], 0, '', ''))
+					->setRenewPrice(number_format($extension['renew']['1'], 0, '', ''))
+					->setTransferPrice(number_format($extension['transfer']['1'], 0, '', ''))
+					->setRedemptionFeeDays($extension['redemption_period_days'])
+					->setCurrency($apiresults['currency']['code']);
+
+				$results[] = $item;
+			}
+		}
+
+		return $results;
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "gettlds";
-	$apiresults = awh_SendCommand($postfields);
-	
-	$results = new ResultsList;
-	
-    foreach ($apiresults['pricing'] as $key => $extension) {
-
-		if ( $key != "hu" ) {
-        $item = (new ImportItem)
-            ->setExtension($key)
-            ->setMinYears('1')
-            ->setMaxYears(count($extension['register']))
-            ->setRegisterPrice(number_format($extension['register']['1'], 0, '', ''))
-            ->setRenewPrice(number_format($extension['renew']['1'], 0, '', ''))
-            ->setTransferPrice(number_format($extension['transfer']['1'], 0, '', ''))
-            ->setRedemptionFeeDays($extension['redemption_period_days'])
-            ->setCurrency($apiresults['currency']['code']);
-
-        $results[] = $item;
-        }
-	}
-
-    return $results;
 }
 
 function awh_GetEPPCode($params){
+	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
 
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+	try {
+		$result = $api->post('/domains/' . $domain . '/epp');
+
+		if ( ($result['eppcode'] ?? '') == '' ) {
+			return ['success' => 'success'];
+		} else {
+			return ['eppcode' => $result['eppcode']];
+		}
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "domainrequestepp";
-	$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
-	$result = awh_SendCommand($postfields);
-
-	if ( $result['result'] == "error" ) {
-		return array( "error" => $result['message'] );
-	}
-
-	if ( $result["eppcode"] == '') {
-		return ['success' => 'success'];
-	} else {
-		return ['eppcode' =>  $result["eppcode"] ];
-	}
-
-	$values['error'] = $error;
-	return $values;
-
 }
 
 function awh_GetDomainInformation(array $params) {
+	$domainname = $params['original']['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
 
-	$domainname = $params['original']['sld'] . "." . $params['tld'];
+	try {
+		$result = $api->get('/domains/' . $domainname . '/hureg/info');
 
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
+		return (new Domain)
+			->setDomain($domainname)
+			->setNameservers($result['Nameservers'])
+			->setExpiryDate(Carbon::createFromFormat('Y-m-d', $result['ExpiryDate']))
+			->setRegistrantEmailAddress($result['RegistrantEmailAddress'])
+			->setIsIrtpEnabled(true)
+			->setIrtpTransferLock($result['IrtpTransferLock'])
+			->setDomainContactChangePending($result['DomainContactChangePending'])
+			->setIrtpVerificationTriggerFields(
+				[
+					'Registrant' => [
+						'Name',
+						'Company Name',
+						'Email Address',
+						'Identifier'
+					],
+				]
+			);
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "huregGetDomainInformation";
-	$postfields['domain'] = $domainname;
-	$result = awh_SendCommand($postfields);
-
-	if ( $result['result'] == "error" ) {
-		return array( "error" => $result['message'] );
-	}
-
-	return (new Domain)
-		->setDomain($domainname)
-		->setNameservers($result['Nameservers'])
-		->setExpiryDate(Carbon::createFromFormat('Y-m-d', $result['ExpiryDate']))
-		->setRegistrantEmailAddress($result['RegistrantEmailAddress'])
-		->setIsIrtpEnabled(true)
-		->setIrtpTransferLock($result['IrtpTransferLock'])
-		->setDomainContactChangePending($result['DomainContactChangePending'])
-		->setIrtpVerificationTriggerFields(
-			[
-				'Registrant' => [
-					'Name',
-					'Company Name',
-					'Email Address',
-					'Identifier'
-				],
-			]
-		);
-
 }
 
 function awh_notifications($params) {
 
 	checkContactPermission("managedomains");
 
-	$domainname = $params['original']['sld'] . "." . $params['tld'];
-
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
+	$domainname = $params['original']['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
 
     $request = \WHMCS\Http\Message\ServerRequest::fromGlobals();
 
 	$moduleUrl = 'clientarea.php?action=domaindetails&id=' . $params['domainid'] . '&modop=custom&a=notifications' . generate_token('link');
 
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "huregGetDomainNotifications";
-	$postfields['domain'] = $domainname;
-	$result = awh_SendCommand($postfields);
+	try {
+		$result = $api->get('/domains/' . $domainname . '/hureg/notifications');
 
-	$templateVars = $result['vars'];
-	$templateVars['domainId'] = $params['domainid'];
-	$templateVars['success'] = $_REQUEST['success'] ?? null;
+		$templateVars = $result['vars'];
+		$templateVars['domainId'] = $params['domainid'];
+		$templateVars['success'] = $_REQUEST['success'] ?? null;
 
-	return array(
-		'templatefile' => 'notifications',
-		'breadcrumb' => array(
-			$moduleUrl => 'Nyilvántartói értesítések',
-		),
-		'requirelogin' => true,
-		'vars' => $templateVars
-	);
-
+		return array(
+			'templatefile' => 'notifications',
+			'breadcrumb' => array(
+				$moduleUrl => 'Nyilvántartói értesítések',
+			),
+			'requirelogin' => true,
+			'vars' => $templateVars
+		);
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
+	}
 }
 
 function awh_epp($params) {
 
 	checkContactPermission("managedomains");
 
-	$domainname = $params['original']['sld'] . "." . $params['tld'];
-
-	if (!$params['Username']) {
-		return array( "error" => "Missing username. Please navigate to Setup > Domain Registrars to configure." );
-	}
-
-	if (!$params['Password']) {
-		return array( "error" => "Missing password. Please navigate to Setup > Domain Registrars to configure." );
-	}
+	$domainname = $params['original']['sld'] . '.' . $params['tld'];
+	$api = ApiClient::fromParams($params);
 
 	$moduleUrl = 'clientarea.php?action=domaindetails&id=' . $params['domainid'] . '&modop=custom&a=epp' . generate_token('link');
 
-	$postfields = array();
-	$postfields['TestMode'] = $params['TestMode'];
-	$postfields['responsetype'] = "json";
-	$postfields['username'] = $params['Username'];
-	$postfields['password'] = $params['Password'];
-	$postfields['action'] = "huregFullDomainInformation";
-	$postfields['domain'] = $domainname;
-	$result = awh_SendCommand($postfields);
+	try {
+		$result = $api->get('/domains/' . $domainname . '/hureg/full-info');
 
-	$templateVars = [
-		'cancel_success' => $_REQUEST['cancel_success'] ?? null,
-	];
+		$templateVars = [
+			'cancel_success' => $_REQUEST['cancel_success'] ?? null,
+		];
 
-	if ( $result['getDomainExtIsDeprecated'] == 'true') {
-		$templateVars["error"] = Lang::trans('awh_epp_document');
-	} else if ( $result['getDomainAuthInfoStatus'] ) {
+		if ( $result['getDomainExtIsDeprecated'] == 'true') {
+			$templateVars["error"] = Lang::trans('awh_epp_document');
+		} else if ( $result['getDomainAuthInfoStatus'] ) {
 
-		$templateVars['status'] = $result['getDomainAuthInfoStatus'];
+			$templateVars['status'] = $result['getDomainAuthInfoStatus'];
 
-		switch ($templateVars['status']) {
-			case 'ACTIVE':
-				$templateVars["eppcode"] = Lang::trans('awh_epp_sent');
+			switch ($templateVars['status']) {
+				case 'ACTIVE':
+					$templateVars["eppcode"] = Lang::trans('awh_epp_sent');
+					break;
+				case 'DRAFT':
+					$templateVars["eppcode"] = 'SENT_TO_REGISTRANT';
+					break;
+				default:
+					break;
+			}
+		}
+
+		switch (filter_input(INPUT_POST, 'task')) {
+			case 'getcode':
+
+				$domains = new \WHMCS\Domains;
+				$domainData = $domains->getDomainsDatabyID($params['domainid']);
+
+				$templateVars["domainid"] = $domainData["id"];
+				$templateVars["domain"] = $domainData["domain"];
+				$success = $domains->moduleCall("GetEPPCode");
+				if (!$success) {
+					$templateVars["error"] = $domains->getLastError();
+				} else {
+					$templateVars["eppcode"] = htmlspecialchars($domains->getModuleReturn("eppcode"));
+				}
+
+				App::fqRedirect($moduleUrl);
+
 				break;
-			case 'DRAFT':
-				$templateVars["eppcode"] = 'SENT_TO_REGISTRANT';
-				break;
-			default:
+			case 'cancel':
+
+				$api->post('/domains/' . $domainname . '/hureg/cancel-epp');
+
+				App::fqRedirect($moduleUrl . "&cancel_success=1");
 				break;
 		}
+
+		return array(
+			'templatefile' => 'epp',
+			'breadcrumb' => array(
+				$moduleUrl => App::get_lang("domaingeteppcode"),
+			),
+			'requirelogin' => true,
+			'vars' => $templateVars
+		);
+	} catch (\Exception $e) {
+		return ['error' => $e->getMessage()];
 	}
-
-	switch (filter_input(INPUT_POST, 'task')) {
-		case 'getcode':
-
-			$domains = new \WHMCS\Domains;
-			$domainData = $domains->getDomainsDatabyID($params['domainid']);
-
-			$templateVars["domainid"] = $domainData["id"];
-			$templateVars["domain"] = $domainData["domain"];
-			$success = $domains->moduleCall("GetEPPCode");
-			if (!$success) {
-				$templateVars["error"] = $domains->getLastError();
-			} else {
-				$templateVars["eppcode"] = htmlspecialchars($domains->getModuleReturn("eppcode"));
-			}
-
-			App::fqRedirect($moduleUrl);
-
-			break;
-		case 'cancel':
-
-			$postfields = array();
-			$postfields['TestMode'] = $params['TestMode'];
-			$postfields['responsetype'] = "json";
-			$postfields['username'] = $params['Username'];
-			$postfields['password'] = $params['Password'];
-			$postfields['action'] = "huregCancelEPP";
-			$postfields['domain'] = $domainname;
-			awh_SendCommand($postfields);
-
-			App::fqRedirect($moduleUrl . "&cancel_success=1");
-			break;
-	}
-
-	return array(
-		'templatefile' => 'epp',
-		'breadcrumb' => array(
-			$moduleUrl => App::get_lang("domaingeteppcode"),
-		),
-		'requirelogin' => true,
-		'vars' => $templateVars
-	);
-
 }
 
 ?>

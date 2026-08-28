@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__ . '/../lib/ApiClient.php';
+use WHMCS\Module\Registrar\Awh\ApiClient;
+
 use WHMCS\Module\Registrar\awh\Module;
 use WHMCS\Application\Support\Facades\Lang;
 use WHMCS\Module\Registrar;
@@ -49,24 +52,23 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
             $whmcsDomain = Capsule::table('tbldomains')->find($domain['id']);
 
             if ($whmcsDomain->registrar == 'awh') {
-                $registrar = new Registrar;
-                $registrar->load('awh');
+                try {
+                    $registrar = new Registrar;
+                    $registrar->load('awh');
+                    $settings = $registrar->getSettings();
 
-                $postfields = array();
-                $postfields['TestMode'] = $registrar->getSettings()['TestMode'];
-                $postfields['responsetype'] = "json";
-                $postfields['username'] = $registrar->getSettings()['Username'];
-                $postfields['password'] = $registrar->getSettings()['Password'];
-                $postfields['action'] = "huregFullDomainInformation";
-                $postfields['domain'] = $whmcsDomain->domain;
-                $result = awh_SendCommand($postfields);
+                    $api = new ApiClient($settings['ApiToken'], ($settings['TestMode'] ?? '') === 'on');
+                    $result = $api->get('/domains/' . $whmcsDomain->domain . '/hureg/full-info');
 
-                if ( $result['getDomainExtIsRequestedIncomplete'] || $result['getDomainExtIsPendingTransferIncomplete'] ) {
-//                   $vars['domains'][$index]['statustext'] .= ' (' . Lang::trans('awh_Incomplete') . ')';
-                    $vars['domains'][$index]['statusClass'] .= ' incomplete';
-                } else if ( $result['getDomainExtIsDeprecated'] ) {
-//                  $vars['domains'][$index]['statustext'] .= ' (' . Lang::trans('awh_document') . ')';
-                    $vars['domains'][$index]['statusClass'] .= ' deprecated';
+                    if ( $result['getDomainExtIsRequestedIncomplete'] || $result['getDomainExtIsPendingTransferIncomplete'] ) {
+//                       $vars['domains'][$index]['statustext'] .= ' (' . Lang::trans('awh_Incomplete') . ')';
+                        $vars['domains'][$index]['statusClass'] .= ' incomplete';
+                    } else if ( $result['getDomainExtIsDeprecated'] ) {
+//                      $vars['domains'][$index]['statustext'] .= ' (' . Lang::trans('awh_document') . ')';
+                        $vars['domains'][$index]['statusClass'] .= ' deprecated';
+                    }
+                } catch (\Exception $e) {
+                    // Silently continue on API error
                 }
             }
 
@@ -85,24 +87,23 @@ add_hook('ClientAreaDomainDetailsOutput', 99, function ($vars) {
     $whmcsDomain = $vars['domain'];
     if ($whmcsDomain->registrar == 'awh') {
 
-        $registrar = new Registrar;
-        $registrar->load('awh');
+        try {
+            $registrar = new Registrar;
+            $registrar->load('awh');
+            $settings = $registrar->getSettings();
 
-        $postfields = array();
-        $postfields['TestMode'] = $registrar->getSettings()['TestMode'];
-        $postfields['responsetype'] = "json";
-        $postfields['username'] = $registrar->getSettings()['Username'];
-        $postfields['password'] = $registrar->getSettings()['Password'];
-        $postfields['action'] = "huregFullDomainInformation";
-        $postfields['domain'] = $whmcsDomain->domain;
-        $result = awh_SendCommand($postfields);
+            $api = new ApiClient($settings['ApiToken'], ($settings['TestMode'] ?? '') === 'on');
+            $result = $api->get('/domains/' . $whmcsDomain->domain . '/hureg/full-info');
 
-        if ( $result['getDomainExtIsDeprecated'] ) {
-            $msg = Lang::trans('awh_document_desc');
-            return processSingleTemplate($registrar->findTemplate('alert.tpl'), [
-                'level' => 'warning',
-                'message' => $msg,
-            ]);
+            if ( $result['getDomainExtIsDeprecated'] ) {
+                $msg = Lang::trans('awh_document_desc');
+                return processSingleTemplate($registrar->findTemplate('alert.tpl'), [
+                    'level' => 'warning',
+                    'message' => $msg,
+                ]);
+            }
+        } catch (\Exception $e) {
+            // Silently continue on API error
         }
 
     }

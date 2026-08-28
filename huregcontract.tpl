@@ -1,24 +1,29 @@
 <?php
 
-$path = '../../../assets/img/logo.png';
-$type = pathinfo($path, PATHINFO_EXTENSION);
-$data = file_get_contents($path);
-$logobase64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
+// Logo: resolve path relative to the module directory, not cwd
+$logoPath = __DIR__ . '/logo.png';
+if (file_exists($logoPath)) {
+	$type = pathinfo($logoPath, PATHINFO_EXTENSION);
+	$logobase64 = 'data:image/' . $type . ';base64,' . base64_encode(file_get_contents($logoPath));
+} else {
+	$logobase64 = '';
+}
 
-$conntract = '
+$logoHtml = $logobase64 ? '<img src="' . $logobase64 . '" alt="Logo" style="height: 40px">' : '';
+
+$contract = '
 <!DOCTYPE html>
 <html>
 	<head>
 		<title>' . $whmcs->get_lang('awh_contract') . '</title>
 		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-		<link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet" />
 		<style>
 			@page { margin-left: 1.4cm; margin-right: 1.4cm }
 			h1 { margin-bottom: 0.21cm; }
 			h3 { margin-top: 0.42cm; }
 			p { margin-bottom: 0.21cm; font-size: 11pt; }
 			HTML, BODY {
-				font-family: "Open Sans";
+				font-family: "DejaVu Sans", sans-serif;
 				font-size: 10px;
 				color: black;
 			}
@@ -51,41 +56,41 @@ $conntract = '
 	</head>
 	<body>
 	<div title="header">
-		<img src="' . $logobase64 . '" alt="Logo" style="height: 40px">
+		' . $logoHtml . '
 	</div>
 		<h1>' . $whmcs->get_lang('awh_contract') . '</h1>
 		<h3>' . $whmcs->get_lang('awh_contractdomaininfo') . '</h3>
 		<table>
 			<tr>
 				<td style="width: 20%;">' . $whmcs->get_lang("domainname") . ':</td>
-				<td>' . $domainname . '</td>
+				<td>' . htmlspecialchars($domainname) . '</td>
 			</tr>
 		</table>
 		<h3>' . $whmcs->get_lang('awh_ownercontact') . '</h3>
 		<table>
 			<tr>
 				<td style="width: 20%;">' . $whmcs->get_lang('contactname') . ':</td>
-				<td>' . $owner['name'] . '</td>
+				<td>' . htmlspecialchars($owner['name']) . '</td>
 			</tr>
 			<tr>
 				<td>' . $whmcs->get_lang('awh_ietldadditional') . ':</td>
-				<td>' . $owner['idnumber'] . '</td>
+				<td>' . htmlspecialchars($owner['idnumber']) . '</td>
 			</tr>
 			<tr>
 				<td>' . $whmcs->get_lang('domaindnsaddress') . ':</td>
-				<td>' . $owner['address'] . '</td>
+				<td>' . htmlspecialchars($owner['address']) . '</td>
 			</tr>
 			<tr>
 				<td>' . $whmcs->get_lang("awh_phone") . ':</td>
-				<td>' . $owner['phone'] . '</td>
+				<td>' . htmlspecialchars($owner['phone']) . '</td>
 			</tr>
 			<tr>
 				<td>' . $whmcs->get_lang('awh_mail') . ':</td>
-				<td>' . $owner['email'] . '</td>
+				<td>' . htmlspecialchars($owner['email']) . '</td>
 			</tr>
 			<tr>
 				<td>' . $whmcs->get_lang('awh_factor_mail') . ':</td>
-				<td>' . $owner['email'] . '</td>
+				<td>' . htmlspecialchars($owner['email']) . '</td>
 			</tr>
 		</table>
 		<h3>' . $whmcs->get_lang('awh_admincontact') . '</h3>
@@ -94,7 +99,7 @@ $conntract = '
 		<hr/>
 		<p>' . $whmcs->get_lang('awh_preamble') . '</p>
 		<ol type="a">' . $whmcs->get_lang('awh_contractdeclareagreement') . '</ol>
-		<p style="margin-top: 0.1cm; margin-bottom: 0.1cm">' . $whmcs->get_lang('networkissuesdate') . ': ' . $owner['city'] . ', ' . date('Y-m-d H:m') . '</p>
+		<p style="margin-top: 0.1cm; margin-bottom: 0.1cm">' . $whmcs->get_lang('networkissuesdate') . ': ' . htmlspecialchars($owner['city']) . ', ' . date('Y-m-d H:i') . '</p>
 
 		<table style="margin-top: 0.5cm; width: 100%; border: 0px;">
 			<tr>
@@ -111,8 +116,8 @@ $conntract = '
 			</tr>
 		</table>';
 
-if (empty($company)) {
-$conntract .= '		<table class="witnesses">
+if ($isIndividual) {
+$contract .= '		<table class="witnesses">
 			<tr>
 				<td style="width: 5%;"></td>
 				<td style="width: 10%;">' . $whmcs->get_lang('awh_witness') . ' 1.</td>
@@ -152,6 +157,6 @@ $conntract .= '		<table class="witnesses">
 		</table>';
 }
 
-$conntract .= '
+$contract .= '
 	</body>
 </html>';

@@ -411,8 +411,7 @@ function awh_huregcontract($params) {
 
 	global $whmcs;
 	global $_LANG;
-	global $CONFIG;
-	// $whmcs->loadLanguage($params['language']);
+
 	$langfilepath = ROOTDIR . "/lang/" . $params['language'] . ".php";
 	$langfileoverridespath = ROOTDIR . "/lang/overrides/" . $params['language'] . ".php";
 	if (file_exists($langfilepath)) {
@@ -425,11 +424,14 @@ function awh_huregcontract($params) {
 
 	$domainname = $params['original']['sld'] . "." . $params['tld'];
 
+	$owner = [];
+	$isIndividual = false;
+
 	if ( $params['additionalfields']['owernerType'] == "Individual" ) {
+		$isIndividual = true;
 		$owner['name'] = $params["original"]["lastname"] . ' ' . $params["original"]["firstname"];
 		$owner['idnumber'] = $params['additionalfields']['idNumber'];
 	} elseif ( $params['additionalfields']['owernerType'] == "Company" ) {
-		$company = 1;
 		$owner['name'] = $params["companyname"];
 		$owner['idnumber'] = $params['additionalfields']['VATNumber'];
 	} elseif ( $params['additionalfields']['owernerType'] == "Sole Trader" ) {
@@ -442,19 +444,14 @@ function awh_huregcontract($params) {
 	$owner['email'] = $params["email"];
 	$owner['city'] = $params["original"]["city"];
 
-	$admin['name'] = $owner['name'];
-	$admin['address'] = $owner['address'];
-	$admin['phone'] = $owner['phone'];
-	$admin['email'] = $owner['email'];
+	// Build HTML contract from template
+	include __DIR__ . "/huregcontract.tpl";
 
-	include "huregcontract.tpl";
-
+	// Generate PDF
 	$tmp = sys_get_temp_dir();
 	$dompdf = new Dompdf([
 		'logOutputFile' => '',
-		// authorize DomPdf to download fonts and other Internet assets
-		'isRemoteEnabled' => true,
-		// all directories must exist and not end with /
+		'isRemoteEnabled' => false,
 		'fontDir' => $tmp,
 		'fontCache' => $tmp,
 		'tempDir' => $tmp,
@@ -463,56 +460,62 @@ function awh_huregcontract($params) {
 	$options = $dompdf->getOptions();
 	$options->setDefaultFont('DejaVu Sans');
 	$dompdf->setOptions($options);
-	$dompdf->loadHtml($conntract);
-
-	// (Optional) Setup the paper size and orientation
+	$dompdf->loadHtml($contract);
 	$dompdf->setPaper('A4');
-
-	// Render the HTML as PDF
 	$dompdf->render();
 	$content = $dompdf->output();
 
+	if (empty($content)) {
+		logActivity('awh_huregcontract: PDF generation failed for ' . $domainname);
+		return;
+	}
 
-	$postData = array(
-	    'deptid' => '1',
-	    'admin' => '1',
-	    'subject' => $domainname . " szerződése",
-	    'message' => "## Tisztelt " . $params["lastname"] . ' ' . $params["firstname"] . "!
+	// Save PDF to disk
+	$savePath = $params['contractPath'] . $domainname . '.pdf';
+	if (!file_put_contents($savePath, $content)) {
+		logActivity('awh_huregcontract: Failed to save PDF to ' . $savePath);
+	}
+
+	// Open support ticket with contract PDF attached
+	$ticketresults = localAPI('OpenTicket', [
+		'deptid' => '1',
+		'admin' => '1',
+		'subject' => $domainname . " szerződése",
+		'message' => "## Tisztelt " . $params["lastname"] . ' ' . $params["firstname"] . "!
 
 A sikeres domain név regisztrációhoz még szükséges, hogy a jelen emailhez mellékelt domain regisztrációs szerződést részünkre emailben visszajutassa.
 
 Amennyiben a tulajdonos cég, úgy kérjük egy aláírási címpéldányt is juttassanak el részünkre és a küldött dokumentumot cégszerű aláírással lássák el.
 
 Szerződését hitelesítheti elektronikusan is eIDAS-nak megfelelő digitális aláírással.",
-	    'clientid' => $params['userid'],
-	    'domainid' => $params['domainid'],
-	    'priority' => 'Medium',
-	    'markdown' => true,
-	    'attachments' => base64_encode(json_encode([['name' => $domainname . '.pdf', 'data' => base64_encode($content) ]])),
-	);
+		'clientid' => $params['userid'],
+		'domainid' => $params['domainid'],
+		'priority' => 'Medium',
+		'markdown' => true,
+		'attachments' => base64_encode(json_encode([['name' => $domainname . '.pdf', 'data' => base64_encode($content)]])),
+	]);
 
-	$ticketresults = localAPI('OpenTicket', $postData);
+	if (($ticketresults['result'] ?? '') !== 'success') {
+		logActivity('awh_huregcontract: Failed to open ticket for ' . $domainname . ': ' . ($ticketresults['message'] ?? 'unknown error'));
+		return;
+	}
 
-	$postData2 = array(
+	// Mark ticket as Answered
+	localAPI('UpdateTicket', [
 		'ticketid' => $ticketresults['id'],
 		'status' => 'Answered',
-	);
-	localAPI('UpdateTicket', $postData2);
+	]);
 
-	file_put_contents($params['contractPath'] . $domainname . '.pdf', $content);
-
-	$mailData = array(
-	    'id' => $params['domainid'],
-	    'messagename' => '.hu doksi',
-	    'customtype' => 'domain',
-	    'customvars' => base64_encode( serialize(
-	    array(
-	    	"ticket_tid"=> $ticketresults['tid'],
-	    	"ticket_c"=> $ticketresults['c'],
-	    	)
-	    ) ),
-	);
-	localAPI('SendEmail', $mailData);
+	// Send notification email with ticket reference
+	localAPI('SendEmail', [
+		'id' => $params['domainid'],
+		'messagename' => '.hu doksi',
+		'customtype' => 'domain',
+		'customvars' => base64_encode(serialize([
+			'ticket_tid' => $ticketresults['tid'],
+			'ticket_c' => $ticketresults['c'],
+		])),
+	]);
 
 }
 

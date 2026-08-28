@@ -17,7 +17,17 @@ use WHMCS\Module\Registrar\Awh\ApiClient;
  * Check if a TLD is a Hungarian (.hu) domain variant.
  */
 function awh_isHuTld(string $tld): bool {
-    return $tld === 'hu' || str_ends_with($tld, '.hu');
+    static $huTlds = [
+        'hu',
+        '2000.hu', 'agrar.hu', 'bolt.hu', 'casino.hu', 'city.hu',
+        'co.hu', 'edu.hu', 'erotica.hu', 'erotika.hu', 'film.hu',
+        'forum.hu', 'games.hu', 'gov.hu', 'hotel.hu', 'info.hu',
+        'ingatlan.hu', 'jogasz.hu', 'konyvelo.hu', 'lakas.hu',
+        'media.hu', 'news.hu', 'org.hu', 'priv.hu', 'reklam.hu',
+        'shop.hu', 'sport.hu', 'suli.hu', 'tm.hu', 'tozsde.hu',
+        'utazas.hu', 'video.hu',
+    ];
+    return in_array($tld, $huTlds, true);
 }
 
 /**

@@ -1,1 +1,1 @@
-<p class="alert alert-{$level}">{$message}</p>
+<p class="alert alert-{$level|escape:'htmlall'}">{$message|escape:'htmlall'}</p>

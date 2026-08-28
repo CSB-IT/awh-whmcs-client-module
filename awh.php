@@ -13,6 +13,22 @@ use WHMCS\Carbon;
 require_once __DIR__ . '/lib/ApiClient.php';
 use WHMCS\Module\Registrar\Awh\ApiClient;
 
+/**
+ * Check if a TLD is a Hungarian (.hu) domain variant.
+ */
+function awh_isHuTld(string $tld): bool {
+    return $tld === 'hu' || str_ends_with($tld, '.hu');
+}
+
+/**
+ * Build the full domain name from WHMCS params.
+ * Uses 'original' key when available (preserves unmodified SLD).
+ */
+function awh_getDomainName(array $params): string {
+    $sld = $params['original']['sld'] ?? $params['sld'];
+    return $sld . '.' . $params['tld'];
+}
+
 function awh_getConfigArray() {
 	$configarray = array(
         'FriendlyName' => [
@@ -47,7 +63,7 @@ function awh_ClientAreaCustomButtonArray($params) {
 
     $menu = [];
 
-	if ( $params['tld'] == "hu" ) {
+	if ( awh_isHuTld($params['tld']) ) {
 		$menu[App::get_lang("domaingeteppcode")] = 'epp';
     	$menu[Lang::trans('awh_registry_notification')] = 'notifications';
 	}
@@ -57,7 +73,7 @@ function awh_ClientAreaCustomButtonArray($params) {
 }
 
 function awh_SaveNameservers($params) {
-	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	try {
@@ -76,12 +92,13 @@ function awh_SaveNameservers($params) {
 
 		return [];
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'SaveNameservers', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
 function awh_GetNameservers($params) {
-	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	try {
@@ -95,23 +112,24 @@ function awh_GetNameservers($params) {
 			'ns5' => $result['ns5'] ?? '',
 		];
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'GetNameservers', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
 function awh_RegisterDomain($params) {
-	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
-	if ( $params['tld'] == "hu" || $params['tld'] == "co.hu" || $params['tld'] == "org.hu" ) {
+	if ( awh_isHuTld($params['tld']) ) {
 
-		if ( $params['additionalfields']['owernerType'] == "Individual" ) {
+		if ( $params['additionalfields']['owernerType'] === "Individual" ) {
 
 			if ( empty($params['additionalfields']['idNumber']) ) {
 				return array( "error" => "Missing ID number" );
 			}
 
-		} elseif ( $params['additionalfields']['owernerType'] == "Sole Trader" || $params['additionalfields']['owernerType'] == "Company" ) {
+		} elseif ( $params['additionalfields']['owernerType'] === "Sole Trader" || $params['additionalfields']['owernerType'] === "Company" ) {
 
 			if ( empty($params["companyname"]) ) {
 				return array( "error" => "Missing company name" );
@@ -136,9 +154,14 @@ function awh_RegisterDomain($params) {
 			'state' => $params['state'],
 			'postcode' => $params['postcode'],
 			'country' => $params['country'],
-			'phonenumber' => $params['phonenumber'],
 			'companyname' => $params['companyname'],
 		];
+
+		if ($params['country'] === 'HU') {
+			$contactFields['phonenumber'] = '36' . substr(preg_replace('/[^0-9]/', '', $params['phonenumber']), -9);
+		} else {
+			$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
+		}
 
 		if ($contactData['totalresults'] == 1) {
 			$existingId = $contactData['contacts']['contact'][0]['id'];
@@ -170,25 +193,25 @@ function awh_RegisterDomain($params) {
 
 		return [];
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'RegisterDomain', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
 function awh_TransferDomain($params) {
-	$domain = $params['original']['sld'] . '.' . $params['tld'];
-	$domainname = $domain;
+	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
-	if ( $params['tld'] == "hu" || $params['tld'] == "co.hu" ) {
+	if ( awh_isHuTld($params['tld']) ) {
 
-		if ( $params['additionalfields']['owernerType'] == "Individual" ) {
+		if ( $params['additionalfields']['owernerType'] === "Individual" ) {
 
 			if ( empty($params['additionalfields']['idNumber']) ) {
 				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Hiányzó személyi igazolvány szám."));
 				return array( "error" => "Missing ID number" );
 			}
 
-		} elseif ( $params['additionalfields']['owernerType'] == "Sole Trader" || $params['additionalfields']['owernerType'] == "Company" ) {
+		} elseif ( $params['additionalfields']['owernerType'] === "Sole Trader" || $params['additionalfields']['owernerType'] === "Company" ) {
 
 			if ( empty($params["companyname"]) ) {
 				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Hiányzó cégnév"));
@@ -207,8 +230,11 @@ function awh_TransferDomain($params) {
 			$domain_registrylock = $result['getDomainExtIsRegistryLocked'];
 
 			if ( $domain_deprecated ) {
-				if ( !file_exists($params['contractPath'] . $domainname . '.pdf')  ) {
-					awh_huregcontract($params);
+				$contractDir = rtrim($params['contractPath'], '/');
+				if ( !file_exists($contractDir . '/' . $domain . '.pdf')  ) {
+					if (!awh_huregcontract($params)) {
+						return ['error' => 'Failed to generate domain contract'];
+					}
 				}
 			} elseif ( $domain_transferlock ) {
 				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Zárolt domain név"));
@@ -221,7 +247,8 @@ function awh_TransferDomain($params) {
 				return array( "error" => "Missing EPP code (T2)" );
 			}
 		} catch (\Exception $e) {
-			return ['error' => $e->getMessage()];
+			logModuleCall('awh', 'TransferDomain', [], $e->getMessage(), null, []);
+			return ['error' => 'An error occurred. Please try again or contact support.'];
 		}
 
 	}
@@ -243,7 +270,7 @@ function awh_TransferDomain($params) {
 			'companyname' => $params['companyname'],
 		];
 
-		if ($params['country'] == 'HU') {
+		if ($params['country'] === 'HU') {
 			$contactFields['phonenumber'] = '36' . substr(preg_replace('/[^0-9]/', '', $params['phonenumber']), -9);
 		} else {
 			$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted']);
@@ -280,21 +307,22 @@ function awh_TransferDomain($params) {
 
 		return [];
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'TransferDomain', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
 function awh_TransferSync($params) {
-	$domain = $params['sld'] . '.' . $params['tld'];
+	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	try {
 		$result = $api->get('/domains', ['domain' => $domain]);
 
 		if (!empty($result['domains'][0]['status'])
-			&& $result['domains'][0]['status'] == 'Active'
+			&& $result['domains'][0]['status'] === 'Active'
 			&& !empty($result['domains'][0]['expirydate'])
-			&& $result['domains'][0]['expirydate'] != '0000-00-00'
+			&& $result['domains'][0]['expirydate'] !== '0000-00-00'
 		) {
 			return [
 				'completed' => true,
@@ -304,18 +332,19 @@ function awh_TransferSync($params) {
 
 		return [];
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'TransferSync', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
 function awh_Sync($params) {
-	$domain = $params['sld'] . '.' . $params['tld'];
+	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	try {
 		$result = $api->get('/domains', ['domain' => $domain]);
 
-		if ( $result['domains'][0]['expirydate'] && $result['domains'][0]['expirydate'] != '0000-00-00') {
+		if ( $result['domains'][0]['expirydate'] && $result['domains'][0]['expirydate'] !== '0000-00-00') {
 			$returndata = array();
 
 			switch ($result['domains'][0]['status']) {
@@ -341,12 +370,13 @@ function awh_Sync($params) {
 
 		return array( "error" => "No expiry date returned" );
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'Sync', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
 function awh_RenewDomain($params) {
-	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	try {
@@ -356,12 +386,13 @@ function awh_RenewDomain($params) {
 
 		return [];
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'RenewDomain', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
 function awh_GetContactDetails($params) {
-	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	try {
@@ -377,12 +408,13 @@ function awh_GetContactDetails($params) {
 
 		return $contacts;
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'GetContactDetails', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
 function awh_SaveContactDetails($params) {
-	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	try {
@@ -391,7 +423,7 @@ function awh_SaveContactDetails($params) {
 		foreach ($params['original']['contactdetails'] as $contactType => $details) {
 			$contact = $xml->addChild(str_replace(" ", "_", $contactType));
 			foreach ($details as $key => $value) {
-				$contact->addChild(str_replace(" ", "_", $key), $value);
+				$contact->addChild(str_replace(" ", "_", $key), htmlspecialchars($value, ENT_XML1, 'UTF-8'));
 			}
 		}
 
@@ -400,11 +432,12 @@ function awh_SaveContactDetails($params) {
 
 		return [];
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'SaveContactDetails', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
-function awh_huregcontract($params) {
+function awh_huregcontract($params): bool {
 
 	global $whmcs;
 	global $_LANG;
@@ -419,19 +452,19 @@ function awh_huregcontract($params) {
 		}
 	}
 
-	$domainname = $params['original']['sld'] . "." . $params['tld'];
+	$domainname = awh_getDomainName($params);
 
 	$owner = [];
 	$isIndividual = false;
 
-	if ( $params['additionalfields']['owernerType'] == "Individual" ) {
+	if ( $params['additionalfields']['owernerType'] === "Individual" ) {
 		$isIndividual = true;
 		$owner['name'] = $params["original"]["lastname"] . ' ' . $params["original"]["firstname"];
 		$owner['idnumber'] = $params['additionalfields']['idNumber'];
-	} elseif ( $params['additionalfields']['owernerType'] == "Company" ) {
+	} elseif ( $params['additionalfields']['owernerType'] === "Company" ) {
 		$owner['name'] = $params["companyname"];
 		$owner['idnumber'] = $params['additionalfields']['VATNumber'];
-	} elseif ( $params['additionalfields']['owernerType'] == "Sole Trader" ) {
+	} elseif ( $params['additionalfields']['owernerType'] === "Sole Trader" ) {
 		$owner['name'] = $params["companyname"];
 		$owner['idnumber'] = $params['additionalfields']['VATNumber'];
 	}
@@ -459,13 +492,15 @@ function awh_huregcontract($params) {
 
 	if (empty($content)) {
 		logActivity('awh_huregcontract: PDF generation failed for ' . $domainname);
-		return;
+		return false;
 	}
 
 	// Save PDF to disk
-	$savePath = $params['contractPath'] . $domainname . '.pdf';
+	$contractDir = rtrim($params['contractPath'], '/');
+	$savePath = $contractDir . '/' . $domainname . '.pdf';
 	if (!file_put_contents($savePath, $content)) {
 		logActivity('awh_huregcontract: Failed to save PDF to ' . $savePath);
+		return false;
 	}
 
 	// Open support ticket with contract PDF attached
@@ -489,7 +524,7 @@ Szerződését hitelesítheti elektronikusan is eIDAS-nak megfelelő digitális 
 
 	if (($ticketresults['result'] ?? '') !== 'success') {
 		logActivity('awh_huregcontract: Failed to open ticket for ' . $domainname . ': ' . ($ticketresults['message'] ?? 'unknown error'));
-		return;
+		return false;
 	}
 
 	// Mark ticket as Answered
@@ -509,6 +544,7 @@ Szerződését hitelesítheti elektronikusan is eIDAS-nak megfelelő digitális 
 		])),
 	]);
 
+	return true;
 }
 
 function awh_GetTldPricing(array $params) {
@@ -521,7 +557,7 @@ function awh_GetTldPricing(array $params) {
 
 		foreach ($apiresults['pricing'] as $key => $extension) {
 
-			if ( $key != "hu" ) {
+			if ( $key !== "hu" ) {
 				$item = (new ImportItem)
 					->setExtension($key)
 					->setMinYears('1')
@@ -543,24 +579,25 @@ function awh_GetTldPricing(array $params) {
 }
 
 function awh_GetEPPCode($params){
-	$domain = $params['original']['sld'] . '.' . $params['tld'];
+	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	try {
 		$result = $api->post('/domains/' . $domain . '/epp');
 
-		if ( ($result['eppcode'] ?? '') == '' ) {
+		if ( ($result['eppcode'] ?? '') === '' ) {
 			return ['success' => 'success'];
 		} else {
 			return ['eppcode' => $result['eppcode']];
 		}
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'GetEPPCode', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
 function awh_GetDomainInformation(array $params) {
-	$domainname = $params['original']['sld'] . '.' . $params['tld'];
+	$domainname = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	try {
@@ -585,7 +622,8 @@ function awh_GetDomainInformation(array $params) {
 				]
 			);
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'GetDomainInformation', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
@@ -593,7 +631,7 @@ function awh_notifications($params) {
 
 	checkContactPermission("managedomains");
 
-	$domainname = $params['original']['sld'] . '.' . $params['tld'];
+	$domainname = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	$moduleUrl = 'clientarea.php?action=domaindetails&id=' . $params['domainid'] . '&modop=custom&a=notifications' . generate_token('link');
@@ -603,7 +641,7 @@ function awh_notifications($params) {
 
 		$templateVars = $result;
 		$templateVars['domainId'] = $params['domainid'];
-		$templateVars['success'] = $_REQUEST['success'] ?? null;
+		$templateVars['success'] = !empty($_REQUEST['success']);
 
 		return array(
 			'templatefile' => 'notifications',
@@ -614,7 +652,8 @@ function awh_notifications($params) {
 			'vars' => $templateVars
 		);
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'notifications', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 
@@ -622,7 +661,7 @@ function awh_epp($params) {
 
 	checkContactPermission("managedomains");
 
-	$domainname = $params['original']['sld'] . '.' . $params['tld'];
+	$domainname = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
 	$moduleUrl = 'clientarea.php?action=domaindetails&id=' . $params['domainid'] . '&modop=custom&a=epp' . generate_token('link');
@@ -631,10 +670,10 @@ function awh_epp($params) {
 		$result = $api->get('/domains/' . $domainname . '/hureg/full-info');
 
 		$templateVars = [
-			'cancel_success' => $_REQUEST['cancel_success'] ?? null,
+			'cancel_success' => !empty($_REQUEST['cancel_success']),
 		];
 
-		if ( $result['getDomainExtIsDeprecated'] == 'true') {
+		if ( $result['getDomainExtIsDeprecated'] === 'true') {
 			$templateVars["error"] = Lang::trans('awh_epp_document');
 		} else if ( $result['getDomainAuthInfoStatus'] ) {
 
@@ -687,7 +726,8 @@ function awh_epp($params) {
 			'vars' => $templateVars
 		);
 	} catch (\Exception $e) {
-		return ['error' => $e->getMessage()];
+		logModuleCall('awh', 'epp', [], $e->getMessage(), null, []);
+		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
 

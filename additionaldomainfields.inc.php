@@ -39,7 +39,6 @@ $additionaldomainfields['.hu'][] = [
 	'Name' => 'factoryType',
 	'LangVar' => 'awh_ftype',
 	'Type' => 'dropdown',
-//	'Options' => "1f|{$_LANG['awh_1f']},2f|{$_LANG['awh_2f']}",
 	'Options' => "1f|{$_LANG['awh_1f']}",
 	'Default' => "1f",
 ];
@@ -84,12 +83,6 @@ $additionaldomainfields[".tm.hu"] = $additionaldomainfields[".hu"];
 $additionaldomainfields[".tozsde.hu"] = $additionaldomainfields[".hu"];
 $additionaldomainfields[".utazas.hu"] = $additionaldomainfields[".hu"];
 
-// .AGENCY
-// .AT
-// .CENTER
-// .CLOUD
-// .COM
-
 // .DE
 $additionaldomainfields[".de"][] = array(
 	"Name" => "Address Confirmation",
@@ -120,10 +113,6 @@ $additionaldomainfields[".eu"][] = array(
 	"Required" => true,
 	"Description"=> $_LANG['awh_agreement_rules']
 );
-
-// .INFO
-// .IS
-// .SHOP
 
 // .FR
 $additionaldomainfields[".fr"][] = array(

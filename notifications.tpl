@@ -7,9 +7,9 @@
         var table = jQuery('#tableISZTNotifications').show().DataTable();
 
         {if $orderby == 'date'}
-            table.order(0, '{$sort}');
+            table.order(0, '{$sort|escape:'htmlall'}');
         {elseif $orderby == 'subject'}
-            table.order(1, '{$sort}');
+            table.order(1, '{$sort|escape:'htmlall'}');
         {/if}
         table.draw();
         jQuery('#tableLoading').hide();
@@ -27,8 +27,8 @@
         <tbody>
             {foreach $notifications as $notification}
                 <tr>
-                    <td class="text-center">{\WHMCS\Carbon::parse($notification['createdAt'])}</td>
-                    <td>{$notification['subject']}</td>
+                    <td class="text-center">{\WHMCS\Carbon::parse($notification['createdAt'])|escape:'htmlall'}</td>
+                    <td>{$notification['subject']|escape:'htmlall'}</td>
                 </tr>
             {/foreach}
         </tbody>

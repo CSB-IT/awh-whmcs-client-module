@@ -148,7 +148,7 @@ class ApiClient
         if (($decoded['status'] ?? '') === 'error') {
             $errorMsg = $decoded['error']['message'] ?? 'Unknown API error';
             $errorCode = $decoded['error']['code'] ?? 'API_ERROR';
-            throw new \Exception($errorMsg);
+            throw new \Exception('[' . $errorCode . '] ' . $errorMsg);
         }
 
         // Return the data payload

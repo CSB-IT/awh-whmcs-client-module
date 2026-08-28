@@ -30,7 +30,6 @@ add_hook('ClientAreaFooterOutput', 1, function ($vars) {
 
             return processSingleTemplate($registrar->findTemplate('domaincontactspage.tpl'), [
                 'identityOptions' => $identityOptions,
-                'postData' => $_POST,
             ]);
 
         }
@@ -44,30 +43,40 @@ add_hook('ClientAreaFooterOutput', 1, function ($vars) {
  */
 add_hook('ClientAreaPageDomains', 1, function ($vars) {
 
+    $api = null;
+
     foreach ($vars['domains'] as $index => $domain) {
 
         if (in_array($domain['status'], [Status::ACTIVE, Status::PENDING_REGISTRATION, Status::PENDING_TRANSFER])) {
 
             $whmcsDomain = Capsule::table('tbldomains')->find($domain['id']);
 
-            if ($whmcsDomain->registrar == 'awh') {
-                try {
-                    $registrar = new Registrar;
-                    $registrar->load('awh');
-                    $settings = $registrar->getSettings();
+            if ($whmcsDomain->registrar === 'awh') {
 
-                    $api = new ApiClient($settings['ApiToken'], ($settings['TestMode'] ?? '') === 'on');
+                // Only check hureg status for .hu domains
+                $tld = substr($whmcsDomain->domain, strpos($whmcsDomain->domain, '.') + 1);
+                if ($tld !== 'hu' && !str_ends_with($tld, '.hu')) {
+                    continue;
+                }
+
+                try {
+                    // Lazy-init: create API client once for all domains
+                    if ($api === null) {
+                        $registrar = new Registrar;
+                        $registrar->load('awh');
+                        $settings = $registrar->getSettings();
+                        $api = new ApiClient($settings['ApiToken'], ($settings['TestMode'] ?? '') === 'on');
+                    }
+
                     $result = $api->get('/domains/' . $whmcsDomain->domain . '/hureg/full-info');
 
                     if ( $result['getDomainExtIsRequestedIncomplete'] || $result['getDomainExtIsPendingTransferIncomplete'] ) {
-//                       $vars['domains'][$index]['statustext'] .= ' (' . Lang::trans('awh_Incomplete') . ')';
                         $vars['domains'][$index]['statusClass'] .= ' incomplete';
                     } else if ( $result['getDomainExtIsDeprecated'] ) {
-//                      $vars['domains'][$index]['statustext'] .= ' (' . Lang::trans('awh_document') . ')';
                         $vars['domains'][$index]['statusClass'] .= ' deprecated';
                     }
                 } catch (\Exception $e) {
-                    // Silently continue on API error
+                    logActivity('awh hook: ' . $e->getMessage());
                 }
             }
 
@@ -102,7 +111,7 @@ add_hook('ClientAreaDomainDetailsOutput', 99, function ($vars) {
                 ]);
             }
         } catch (\Exception $e) {
-            // Silently continue on API error
+            logActivity('awh hook: ' . $e->getMessage());
         }
 
     }

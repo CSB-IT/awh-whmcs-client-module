@@ -239,23 +239,47 @@ function awh_TransferDomain($params) {
 		if ( $params['additionalfields']['owernerType'] == "Individual" ) {
 
 			if ( empty($params['additionalfields']['idNumber']) ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó személyi igazolvány szám."));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Hiányzó személyi igazolvány szám."));
 				return array( "error" => "Missing ID number" );
 			}
 
 		} elseif ( $params['additionalfields']['owernerType'] == "Sole Trader" || $params['additionalfields']['owernerType'] == "Company" ) {
 
 			if ( empty($params["companyname"]) ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó cégnév"));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Hiányzó cégnév"));
 				return array( "error" => "Missing company name" );
 			} elseif ( empty($params['additionalfields']['VATNumber']) ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_registration_failure_reason" => "Hiányzó adószám"));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Hiányzó adószám"));
 				return array( "error" => "Missing VAT number" );
 			}
 		}
-		
-		if ( !file_exists($params['contractPath'] . $domainname . '.pdf') && empty($postfields['eppcode']) ) {
-			awh_huregcontract($params);
+
+		$postfields = array();
+		$postfields['TestMode'] = $params['TestMode'];
+		$postfields['username'] = $params['Username'];
+		$postfields['password'] = $params['Password'];
+		$postfields['responsetype'] = "json";
+		$postfields['domain'] = $params['original']['sld'] . "." . $params['tld'];
+		$postfields['action'] = "huregDomainCheck";
+		$result = awh_SendCommand($postfields);
+
+		$domain_deprecated = $result['getDomainExtIsDeprecated'];
+		$domain_transferlock = $result['getDomainExtIsTransferLocked'];
+		$domain_registrylock = $result['getDomainExtIsRegistryLocked'];
+
+		if ( $domain_deprecated ) {
+			if ( !file_exists($params['contractPath'] . $domainname . '.pdf')  ) {
+				awh_huregcontract($params);
+			}
+		} elseif ( $domain_transferlock ) {
+			sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Zárolt domain név"));
+			return array( "error" => "Transfer locked domain (T1)" );
+		} elseif ( $domain_registrylock ) {
+			sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Zárolt domain név"));
+			return array( "error" => "Registry locked domain (T3)" );
+		} elseif ( !$domain_deprecated && empty($params['eppcode']) ) {
+			sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Faktoros domain név, hiányzó EPP / Auth kód"));
+			return array( "error" => "Missing EPP code (T2)" );
 		}
 
 	}

@@ -10,7 +10,7 @@ use WHMCS\Domain\TopLevel\ImportItem;
 use WHMCS\Results\ResultsList;
 use WHMCS\Carbon;
 
-require_once 'dompdf/autoload.inc.php';
+require_once __DIR__ . '/vendor/autoload.php';
 use Dompdf\Dompdf;
 
 require_once __DIR__ . '/lib/ApiClient.php';

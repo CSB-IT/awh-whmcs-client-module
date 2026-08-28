@@ -3,7 +3,6 @@
 require_once __DIR__ . '/../lib/ApiClient.php';
 use WHMCS\Module\Registrar\Awh\ApiClient;
 
-use WHMCS\Module\Registrar\awh\Module;
 use WHMCS\Application\Support\Facades\Lang;
 use WHMCS\Module\Registrar;
 use WHMCS\Database\Capsule;

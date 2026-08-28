@@ -294,14 +294,14 @@ function awh_TransferSync($params) {
 	try {
 		$result = $api->get('/domains', ['domain' => $domain]);
 
-		if (!empty($result['domains']['domain'][0]['status'])
-			&& $result['domains']['domain'][0]['status'] == 'Active'
-			&& !empty($result['domains']['domain'][0]['expirydate'])
-			&& $result['domains']['domain'][0]['expirydate'] != '0000-00-00'
+		if (!empty($result['domains'][0]['status'])
+			&& $result['domains'][0]['status'] == 'Active'
+			&& !empty($result['domains'][0]['expirydate'])
+			&& $result['domains'][0]['expirydate'] != '0000-00-00'
 		) {
 			return [
 				'completed' => true,
-				'expirydate' => $result['domains']['domain'][0]['expirydate'],
+				'expirydate' => $result['domains'][0]['expirydate'],
 			];
 		}
 
@@ -318,10 +318,10 @@ function awh_Sync($params) {
 	try {
 		$result = $api->get('/domains', ['domain' => $domain]);
 
-		if ( $result['domains']['domain'][0]['expirydate'] && $result['domains']['domain'][0]['expirydate'] != '0000-00-00') {
+		if ( $result['domains'][0]['expirydate'] && $result['domains'][0]['expirydate'] != '0000-00-00') {
 			$returndata = array();
 
-			switch ($result['domains']['domain'][0]['status']) {
+			switch ($result['domains'][0]['status']) {
 				case 'Transferred Away':
 					$returndata['transferredAway'] = true;
 					break;
@@ -335,7 +335,7 @@ function awh_Sync($params) {
 					break;
 				case 'Active':
 					$returndata['active'] = true;
-					$returndata['expirydate'] = $result['domains']['domain'][0]['expirydate'];
+					$returndata['expirydate'] = $result['domains'][0]['expirydate'];
 					break;
 			}
 
@@ -601,14 +601,12 @@ function awh_notifications($params) {
 	$domainname = $params['original']['sld'] . '.' . $params['tld'];
 	$api = ApiClient::fromParams($params);
 
-    $request = \WHMCS\Http\Message\ServerRequest::fromGlobals();
-
 	$moduleUrl = 'clientarea.php?action=domaindetails&id=' . $params['domainid'] . '&modop=custom&a=notifications' . generate_token('link');
 
 	try {
 		$result = $api->get('/domains/' . $domainname . '/hureg/notifications');
 
-		$templateVars = $result['vars'];
+		$templateVars = $result;
 		$templateVars['domainId'] = $params['domainid'];
 		$templateVars['success'] = $_REQUEST['success'] ?? null;
 

@@ -10,9 +10,6 @@ use WHMCS\Domain\TopLevel\ImportItem;
 use WHMCS\Results\ResultsList;
 use WHMCS\Carbon;
 
-require_once __DIR__ . '/vendor/autoload.php';
-use Dompdf\Dompdf;
-
 require_once __DIR__ . '/lib/ApiClient.php';
 use WHMCS\Module\Registrar\Awh\ApiClient;
 
@@ -447,23 +444,18 @@ function awh_huregcontract($params) {
 	// Build HTML contract from template
 	include __DIR__ . "/huregcontract.tpl";
 
-	// Generate PDF
-	$tmp = sys_get_temp_dir();
-	$dompdf = new Dompdf([
-		'logOutputFile' => '',
-		'isRemoteEnabled' => false,
-		'fontDir' => $tmp,
-		'fontCache' => $tmp,
-		'tempDir' => $tmp,
-		'chroot' => $tmp,
-	]);
-	$options = $dompdf->getOptions();
-	$options->setDefaultFont('DejaVu Sans');
-	$dompdf->setOptions($options);
-	$dompdf->loadHtml($contract);
-	$dompdf->setPaper('A4');
-	$dompdf->render();
-	$content = $dompdf->output();
+	// Generate PDF using TCPDF (bundled with WHMCS)
+	$pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8');
+	$pdf->SetCreator('AWH Registrar Module');
+	$pdf->SetTitle($domainname . ' - ' . $whmcs->get_lang('awh_contract'));
+	$pdf->SetMargins(14, 10, 14);
+	$pdf->SetAutoPageBreak(true, 10);
+	$pdf->SetFont('dejavusans', '', 10);
+	$pdf->setPrintHeader(false);
+	$pdf->setPrintFooter(false);
+	$pdf->AddPage();
+	$pdf->writeHTML($contract, true, false, true, false, '');
+	$content = $pdf->Output('', 'S');
 
 	if (empty($content)) {
 		logActivity('awh_huregcontract: PDF generation failed for ' . $domainname);

@@ -75,7 +75,7 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
                     } else if ( $result['getDomainExtIsDeprecated'] ) {
                         $vars['domains'][$index]['statusClass'] .= ' deprecated';
                     }
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     logActivity('awh hook: ' . $e->getMessage());
                 }
             }
@@ -110,7 +110,7 @@ add_hook('ClientAreaDomainDetailsOutput', 99, function ($vars) {
                     'message' => $msg,
                 ]);
             }
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             logActivity('awh hook: ' . $e->getMessage());
         }
 

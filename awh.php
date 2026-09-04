@@ -101,7 +101,7 @@ function awh_SaveNameservers($params) {
 		$api->put('/domains/' . $domain . '/nameservers', $nsData);
 
 		return [];
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'SaveNameservers', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -121,7 +121,7 @@ function awh_GetNameservers($params) {
 			'ns4' => $result['ns4'] ?? '',
 			'ns5' => $result['ns5'] ?? '',
 		];
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'GetNameservers', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -202,7 +202,7 @@ function awh_RegisterDomain($params) {
 		$api->post('/orders', $orderBody);
 
 		return [];
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'RegisterDomain', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -256,7 +256,7 @@ function awh_TransferDomain($params) {
 				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Faktoros domain név, hiányzó EPP / Auth kód"));
 				return array( "error" => "Missing EPP code (T2)" );
 			}
-		} catch (\Exception $e) {
+		} catch (\Throwable $e) {
 			logModuleCall('awh', 'TransferDomain', [], $e->getMessage(), null, []);
 			return ['error' => 'An error occurred. Please try again or contact support.'];
 		}
@@ -283,7 +283,7 @@ function awh_TransferDomain($params) {
 		if ($params['country'] === 'HU') {
 			$contactFields['phonenumber'] = '36' . substr(preg_replace('/[^0-9]/', '', $params['phonenumber']), -9);
 		} else {
-			$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted']);
+			$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
 		}
 
 		if ($contactData['totalresults'] == 1) {
@@ -316,7 +316,7 @@ function awh_TransferDomain($params) {
 		$api->post('/orders', $orderBody);
 
 		return [];
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'TransferDomain', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -341,7 +341,7 @@ function awh_TransferSync($params) {
 		}
 
 		return [];
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'TransferSync', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -379,7 +379,7 @@ function awh_Sync($params) {
 		}
 
 		return array( "error" => "No expiry date returned" );
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'Sync', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -395,7 +395,7 @@ function awh_RenewDomain($params) {
 		]);
 
 		return [];
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'RenewDomain', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -417,7 +417,7 @@ function awh_GetContactDetails($params) {
 		}
 
 		return $contacts;
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'GetContactDetails', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -441,7 +441,7 @@ function awh_SaveContactDetails($params) {
 		$api->put('/domains/' . $domain . '/whois', ['contacts_xml' => $base64xml]);
 
 		return [];
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'SaveContactDetails', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -583,7 +583,7 @@ function awh_GetTldPricing(array $params) {
 		}
 
 		return $results;
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		return ['error' => $e->getMessage()];
 	}
 }
@@ -600,7 +600,7 @@ function awh_GetEPPCode($params){
 		} else {
 			return ['eppcode' => $result['eppcode']];
 		}
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'GetEPPCode', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -631,7 +631,7 @@ function awh_GetDomainInformation(array $params) {
 					],
 				]
 			);
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'GetDomainInformation', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -661,7 +661,7 @@ function awh_notifications($params) {
 			'requirelogin' => true,
 			'vars' => $templateVars
 		);
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'notifications', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
@@ -735,7 +735,7 @@ function awh_epp($params) {
 			'requirelogin' => true,
 			'vars' => $templateVars
 		);
-	} catch (\Exception $e) {
+	} catch (\Throwable $e) {
 		logModuleCall('awh', 'epp', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}

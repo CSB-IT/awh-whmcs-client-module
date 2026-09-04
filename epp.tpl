@@ -5,20 +5,20 @@
         <p>{lang key='domaingeteppcodeexplanation'}</p>
 
         {if $error}
-            {include file="$template/includes/alert.tpl" type="error" msg="<i class='fas fa-exclamation-triangle fa-fw'></i> {lang key='domaingeteppcodefailure'}"|cat:" "|cat:$error|escape:'htmlall'}
+            {include file="$template/includes/alert.tpl" level="error" message="{lang key='domaingeteppcodefailure'} {$error}"}
         {elseif $eppcode}
             {if $eppcode == 'SENT_TO_REGISTRANT'}
-                {include file="$template/includes/alert.tpl" type="success" msg="<i class='fas fa-check fa-fw'></i> {lang key='domaingeteppcodeemailconfirmation'}"}
-            {else}    
-                {include file="$template/includes/alert.tpl" type="info" msg="<i class='fas fa-info-circle fa-fw'></i> {lang key='domaingeteppcodeis'}"|cat:" "|cat:$eppcode|escape:'htmlall'}
+                {include file="$template/includes/alert.tpl" level="success" message="{lang key='domaingeteppcodeemailconfirmation'}"}
+            {else}
+                {include file="$template/includes/alert.tpl" level="info" message="{lang key='domaingeteppcodeis'} {$eppcode}"}
             {/if}
         {/if}
 
         {if $cancel_success }
-            {include file="$template/includes/alert.tpl" type="success" msg="<i class='fas fa-check fa-fw'></i> Az EPP kód visszavonása megtörtént."}
+            {include file="$template/includes/alert.tpl" level="success" message="Az EPP kód visszavonása megtörtént."}
         {/if}
 
-        {if $status != 'DRAFT'} 
+        {if $status != 'DRAFT'}
             {if $eppcode}
                 <form action="" enctype="multipart/form-data" method="POST">
                     {generate_token}

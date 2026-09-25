@@ -4,8 +4,8 @@ namespace WHMCS\Module\Registrar\Awh;
 
 class ApiClient
 {
-    private const LIVE_URL = 'https://api.portal.awh.hu';
-    private const TEST_URL = 'https://api.dev-portal.awh.hu';
+    private const LIVE_URL = 'https://api.awh.hu';
+    private const TEST_URL = 'https://api-dev.awh.hu';
 
     private string $apiToken;
     private string $baseUrl;

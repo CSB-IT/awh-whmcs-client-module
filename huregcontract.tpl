@@ -1,15 +1,13 @@
 <?php
 
-// Logo: resolve path relative to the module directory
-$logoPath = __DIR__ . '/logo.png';
-if (file_exists($logoPath)) {
-	$type = pathinfo($logoPath, PATHINFO_EXTENSION);
-	$logobase64 = 'data:image/' . $type . ';base64,' . base64_encode(file_get_contents($logoPath));
-} else {
-	$logobase64 = '';
+// The install's own branding, from the WHMCS root: modules/registrars/awh -> ../../..
+// TCPDF's writeHTML() does NOT understand data: URIs — it drops such images without
+// warning. '@' + raw base64 is TCPDF's own image-from-string syntax and is what works.
+$logoPath = __DIR__ . '/../../../assets/img/logo.png';
+$logoHtml = '';
+if (file_exists($logoPath) && ($logoData = file_get_contents($logoPath)) !== false) {
+	$logoHtml = '<img src="@' . base64_encode($logoData) . '" alt="Logo" height="40">';
 }
-
-$logoHtml = $logobase64 ? '<img src="' . $logobase64 . '" alt="Logo" style="height: 40px;">' : '';
 
 $contract = '
 <style>

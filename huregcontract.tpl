@@ -1,19 +1,22 @@
 <?php
 
 // The install's own branding, from the WHMCS root: modules/registrars/awh -> ../../..
+// Relative so it survives a move between installs, unlike the old absolute host path.
 // TCPDF's writeHTML() does NOT understand data: URIs — it drops such images without
 // warning. '@' + raw base64 is TCPDF's own image-from-string syntax and is what works.
 $logoPath = __DIR__ . '/../../../assets/img/logo.png';
 $logoHtml = '';
 if (file_exists($logoPath) && ($logoData = file_get_contents($logoPath)) !== false) {
-	$logoHtml = '<img src="@' . base64_encode($logoData) . '" alt="Logo" height="40">';
+	$logoHtml = '<img src="@' . base64_encode($logoData) . '" alt="Logo" height="20">';
 }
 
+// TCPDF's writeHTML() takes a fragment, not a document, and supports only a small
+// CSS subset: tag selectors here, inline styles and HTML attributes everywhere else.
 $contract = '
 <style>
-	h1 { margin-bottom: 2mm; font-size: 16pt; }
-	h3 { margin-top: 4mm; font-size: 12pt; }
-	p { margin-bottom: 2mm; font-size: 11pt; }
+	h1 { margin-bottom: 2mm; font-size: 14pt; }
+	h3 { margin-top: 2mm; font-size: 11pt; }
+	p { margin-bottom: 2mm; font-size: 10pt; }
 	td { padding: 2px; }
 </style>
 

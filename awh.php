@@ -201,7 +201,10 @@ function awh_RegisterDomain($params) {
 
 		$api->post('/orders', $orderBody);
 
-		return [];
+		return [
+			'success' => true,
+			'pending' => true,
+		];
 	} catch (\Throwable $e) {
 		logModuleCall('awh', 'RegisterDomain', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
@@ -315,7 +318,9 @@ function awh_TransferDomain($params) {
 
 		$api->post('/orders', $orderBody);
 
-		return [];
+		return [
+			'success' => true,
+		];
 	} catch (\Throwable $e) {
 		logModuleCall('awh', 'TransferDomain', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];

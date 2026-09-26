@@ -616,7 +616,7 @@ function awh_GetDomainInformation(array $params) {
 	$api = ApiClient::fromParams($params);
 
 	try {
-		$result = $api->get('/domains/' . $domainname . '/hureg/info');
+		$result = $api->get('/domains/' . $domainname . '/info');
 
 		return (new Domain)
 			->setDomain($domainname)

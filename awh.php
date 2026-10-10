@@ -131,6 +131,118 @@ function awh_ClientAreaCustomButtonArray($params) {
 
 }
 
+function awh_AdminCustomButtonArray($params) {
+
+	$buttons = [];
+
+	if ( !isset($params['tld']) || awh_isHuTld($params['tld']) ) {
+		$buttons['Regenerate .hu contract'] = 'regeneratecontract';
+	}
+
+	return $buttons;
+
+}
+
+/**
+ * Admin button: generate the .hu contract again and send it to the client.
+ */
+function awh_regeneratecontract($params) {
+	if ( !awh_isHuTld($params['tld']) ) {
+		return ['error' => 'Contracts exist only for .hu domains'];
+	}
+	if ( empty($params['additionalfields']['owernerType']) ) {
+		return ['error' => 'The legal type of the registrant is not set in the additional domain fields'];
+	}
+
+	try {
+		if ( !awh_huregcontract($params) ) {
+			return ['error' => 'Failed to generate domain contract, see the activity log'];
+		}
+
+		return ['message' => 'The contract was regenerated and sent to the client in a new support ticket'];
+	} catch (\Throwable $e) {
+		logModuleCall('awh', 'regeneratecontract', [], $e->getMessage(), null, []);
+		return ['error' => 'Failed to generate domain contract: ' . $e->getMessage()];
+	}
+}
+
+/**
+ * Read a .hu registry flag from a hureg API result.
+ * The API returns flags either as booleans or as 'true' / 'false' strings.
+ *
+ * @return bool|null null when the result has none of the given keys
+ */
+function awh_huFlag(array $result, array $keys): ?bool {
+	$found = false;
+	foreach ($keys as $key) {
+		if ( array_key_exists($key, $result) ) {
+			$found = true;
+			if ( filter_var($result[$key], FILTER_VALIDATE_BOOLEAN) ) {
+				return true;
+			}
+		}
+	}
+	return $found ? false : null;
+}
+
+/**
+ * Render the .hu registry flags as labels for the admin domain page.
+ */
+function awh_huStatusHtml(array $result): string {
+	$flags = [
+		'Incomplete' => ['getDomainExtIsRequestedIncomplete', 'getDomainExtIsPendingTransferIncomplete'],
+		'Deprecated (document-based)' => ['getDomainExtIsDeprecated'],
+		'Transfer locked' => ['getDomainExtIsTransferLocked'],
+		'Registry locked' => ['getDomainExtIsRegistryLocked'],
+	];
+
+	$active = [];
+	$unknown = [];
+	foreach ($flags as $label => $keys) {
+		$value = awh_huFlag($result, $keys);
+		if ( $value === true ) {
+			$active[] = '<span class="label label-warning">' . $label . '</span>';
+		} elseif ( $value === null ) {
+			$unknown[] = $label;
+		}
+	}
+
+	$html = implode(' ', $active);
+	if ( !$active && count($unknown) < count($flags) ) {
+		$html = '<span class="label label-success">No flags set</span>';
+	}
+	if ( $unknown ) {
+		$html .= ' <span class="text-muted">Not reported by the API: ' . implode(', ', $unknown) . '</span>';
+	}
+
+	return trim($html);
+}
+
+function awh_AdminDomainsTabFields($params) {
+	if ( !awh_isHuTld($params['tld']) ) {
+		return [];
+	}
+
+	$domain = awh_getDomainName($params);
+	$fields = [];
+
+	try {
+		$result = ApiClient::fromParams($params)->get('/domains/' . $domain . '/hureg/full-info');
+
+		$fields['.hu registry status'] = awh_huStatusHtml($result);
+		$fields['.hu EPP code status'] = htmlspecialchars($result['getDomainAuthInfoStatus'] ?? '') ?: 'No EPP code requested';
+	} catch (\Throwable $e) {
+		$fields['.hu registry status'] = 'Could not be retrieved: ' . htmlspecialchars($e->getMessage());
+	}
+
+	$contractFile = rtrim($params['contractPath'] ?? '', '/') . '/' . $domain . '.pdf';
+	$fields['.hu contract'] = file_exists($contractFile)
+		? 'Generated on ' . date('Y-m-d H:i', filemtime($contractFile))
+		: 'Not generated';
+
+	return $fields;
+}
+
 function awh_SaveNameservers($params) {
 	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);

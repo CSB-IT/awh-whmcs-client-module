@@ -38,6 +38,10 @@ For `.hu` domains (`.hu` and its 31 second-level zones such as `.co.hu`):
   page
 - "Incomplete" and "deprecated" markers in the client area domain list, and a
   warning on the domain details page for domains that still need paperwork
+- Admin domain page: registry flags (incomplete, deprecated, transfer or
+  registry locked), EPP code status and contract status, plus a **Regenerate
+  .hu contract** button that creates the contract again and sends it to the
+  client in a new ticket
 - Registration contract generated as a PDF and sent to the client in a
   support ticket when a deed-based domain is transferred in
 

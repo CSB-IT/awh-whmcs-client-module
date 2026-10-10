@@ -1,11 +1,29 @@
 stages:
 - test
+- package
 - release
+
+variables:
+  PACKAGE_FILE: awh-whmcs-module-$CI_COMMIT_TAG.zip
+  PACKAGE_URL: $CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/awh-whmcs-module/$CI_COMMIT_TAG/awh-whmcs-module-$CI_COMMIT_TAG.zip
 
 sast:
   stage: test
 include:
 - template: Security/SAST.gitlab-ci.yml
+
+# The repository is members-only, so the auto-generated source archives are
+# hidden from the public. Build the module zip (unpacks to awh/) and publish it
+# to the public package registry so the release has a downloadable asset.
+package_job:
+  stage: package
+  image: alpine:3.20
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - apk add --no-cache git curl
+    - git archive --format=zip --prefix=awh/ -o "$PACKAGE_FILE" "$CI_COMMIT_TAG" -- . ':(exclude,glob)**/.git*' ':(exclude,glob)**/.git*/**' ':(exclude,glob)**/.DS_Store'
+    - 'curl --fail-with-body --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "$PACKAGE_FILE" "$PACKAGE_URL"'
 
 release_job:
   stage: release
@@ -17,4 +35,4 @@ release_job:
   # apostrophe/backtick in the tag message breaks it with a syntax error.
   # As a quoted env-var reference the message content can't affect parsing.
   script:
-    - release-cli create --name "$CI_COMMIT_TAG" --tag-name "$CI_COMMIT_TAG" --description "$CI_COMMIT_TAG_MESSAGE"
+    - release-cli create --name "$CI_COMMIT_TAG" --tag-name "$CI_COMMIT_TAG" --description "$CI_COMMIT_TAG_MESSAGE" --assets-link "{\"name\":\"$PACKAGE_FILE\",\"url\":\"$PACKAGE_URL\",\"filepath\":\"/awh-whmcs-module.zip\",\"link_type\":\"package\"}"

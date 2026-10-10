@@ -1,7 +1,9 @@
 <?php
 
 require_once __DIR__ . '/../lib/ApiClient.php';
+require_once __DIR__ . '/../lib/HuregStatusCache.php';
 use WHMCS\Module\Registrar\Awh\ApiClient;
+use WHMCS\Module\Registrar\Awh\HuregStatusCache;
 
 use WHMCS\Application\Support\Facades\Lang;
 use WHMCS\Module\Registrar;
@@ -52,6 +54,7 @@ add_hook('ClientAreaFooterOutput', 1, function ($vars) {
 add_hook('ClientAreaPageDomains', 1, function ($vars) {
 
     $api = null;
+    $cacheTtl = 0;
 
     foreach ($vars['domains'] as $index => $domain) {
 
@@ -73,9 +76,10 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
                         $registrar->load('awh');
                         $settings = $registrar->getSettings();
                         $api = new ApiClient($settings['ApiToken'], ($settings['TestMode'] ?? '') === 'on');
+                        $cacheTtl = HuregStatusCache::ttlFromSettings($settings);
                     }
 
-                    $result = $api->get('/domains/' . $whmcsDomain->domain . '/hureg/full-info');
+                    $result = HuregStatusCache::get($api, $whmcsDomain->domain, $cacheTtl);
 
                     if ( $result['getDomainExtIsRequestedIncomplete'] || $result['getDomainExtIsPendingTransferIncomplete'] ) {
                         $vars['domains'][$index]['statusClass'] .= ' incomplete';
@@ -108,7 +112,7 @@ add_hook('ClientAreaDomainDetailsOutput', 99, function ($vars) {
             $settings = $registrar->getSettings();
 
             $api = new ApiClient($settings['ApiToken'], ($settings['TestMode'] ?? '') === 'on');
-            $result = $api->get('/domains/' . $whmcsDomain->domain . '/hureg/full-info');
+            $result = HuregStatusCache::get($api, $whmcsDomain->domain, HuregStatusCache::ttlFromSettings($settings));
 
             if ( $result['getDomainExtIsDeprecated'] ) {
                 $msg = Lang::trans('awh_document_desc');

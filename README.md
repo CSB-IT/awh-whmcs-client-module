@@ -84,6 +84,7 @@ For `.hu` domains (`.hu` and its 31 second-level zones such as `.co.hu`):
 | Folder for generated .hu contracts | Absolute path of a folder the web server can write to. Generated contract PDFs are stored here as `<domain>.pdf`. Keep it outside the public web root. |
 | Support department ID for .hu contracts | ID of the support department in which the ticket carrying the contract is opened. Defaults to `1`. |
 | Email template for .hu contracts | Name of the email template sent to the client together with the contract ticket. Defaults to `.hu doksi`. |
+| Cache lifetime of the .hu status (minutes) | How long the client area reuses the `.hu` registry status of a domain before asking the API again. Defaults to `60`; `0` turns the cache off. |
 | Test Mode | When ticked, the module talks to the test API (`api-dev.awh.hu`) instead of the live one (`api.awh.hu`). |
 
 ### .hu contract prerequisites
@@ -100,6 +101,39 @@ installation:
   client's language.
 - The contract carries your own branding: it prints `assets/img/logo.png`
   from your WHMCS root, if that file exists.
+
+## .hu status cache
+
+The client area shows registry flags for `.hu` domains (incomplete,
+document-based). To keep the domain list fast, the status of each domain is
+cached in the WHMCS database for the lifetime set in the module settings. The
+EPP code page and the admin domain page always read the live status and
+refresh the cache.
+
+The cache fills itself on the first page view. To fill it in advance, so that
+no client waits for the API, run the bundled script from the command line:
+
+```sh
+php modules/registrars/awh/bin/populate-hu-cache.php
+```
+
+It refreshes every active or pending `.hu` domain registered through the
+module and exits with a non-zero code if any domain failed. Options:
+
+| Option | Description |
+| --- | --- |
+| `--domain=example.hu` | Refresh a single domain only. |
+| `--whmcs-root=/path/to/whmcs` | WHMCS root folder, if the script cannot find it (for example when the module folder is a symlink). |
+| `--quiet` | Print errors only. |
+
+To keep the cache always warm, run it from cron more often than the cache
+lifetime, for example every 30 minutes with the default lifetime of 60:
+
+```cron
+*/30 * * * * php /path/to/whmcs/modules/registrars/awh/bin/populate-hu-cache.php --quiet
+```
+
+The script only runs from the command line; it refuses web requests.
 
 ## Upgrading
 

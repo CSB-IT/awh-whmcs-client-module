@@ -11,7 +11,9 @@ use WHMCS\Results\ResultsList;
 use WHMCS\Carbon;
 
 require_once __DIR__ . '/lib/ApiClient.php';
+require_once __DIR__ . '/lib/HuregStatusCache.php';
 use WHMCS\Module\Registrar\Awh\ApiClient;
+use WHMCS\Module\Registrar\Awh\HuregStatusCache;
 
 /**
  * Check if a TLD is a Hungarian (.hu) domain variant.
@@ -108,6 +110,13 @@ function awh_getConfigArray() {
             'Size' => '60',
             'Default' => '.hu doksi',
             'Description' => 'Name of the Domain email template sent with the contract ticket',
+        ],
+        'huStatusCacheMinutes' => [
+            'FriendlyName' => 'Cache lifetime of the .hu status (minutes)',
+            'Type' => 'text',
+            'Size' => '10',
+            'Default' => '60',
+            'Description' => 'How long the client area reuses the .hu registry status of a domain, 0 turns the cache off',
         ],
         'TestMode' => [
             'FriendlyName' => 'Test Mode',
@@ -227,7 +236,8 @@ function awh_AdminDomainsTabFields($params) {
 	$fields = [];
 
 	try {
-		$result = ApiClient::fromParams($params)->get('/domains/' . $domain . '/hureg/full-info');
+		// Always live for admins; this also refreshes the cached copy
+		$result = HuregStatusCache::refresh(ApiClient::fromParams($params), $domain, HuregStatusCache::ttlFromSettings($params));
 
 		$fields['.hu registry status'] = awh_huStatusHtml($result);
 		$fields['.hu EPP code status'] = htmlspecialchars($result['getDomainAuthInfoStatus'] ?? '') ?: 'No EPP code requested';
@@ -605,6 +615,7 @@ function awh_SaveContactDetails($params) {
 
 		$base64xml = base64_encode(html_entity_decode($xml->asXML(), ENT_NOQUOTES, 'UTF-8'));
 		$api->put('/domains/' . $domain . '/whois', ['contacts_xml' => $base64xml]);
+		HuregStatusCache::forget($domain);
 
 		return [];
 	} catch (\Throwable $e) {
@@ -840,7 +851,8 @@ function awh_epp($params) {
 	$moduleUrl = 'clientarea.php?action=domaindetails&id=' . $params['domainid'] . '&modop=custom&a=epp' . generate_token('link');
 
 	try {
-		$result = $api->get('/domains/' . $domainname . '/hureg/full-info');
+		// The EPP code status must be live; this also refreshes the cached copy
+		$result = HuregStatusCache::refresh($api, $domainname, HuregStatusCache::ttlFromSettings($params));
 
 		$templateVars = [
 			'cancel_success' => !empty($_REQUEST['cancel_success']),
@@ -873,6 +885,7 @@ function awh_epp($params) {
 				$templateVars["domainid"] = $domainData["id"];
 				$templateVars["domain"] = $domainData["domain"];
 				$success = $domains->moduleCall("GetEPPCode");
+				HuregStatusCache::forget($domainname);
 				if (!$success) {
 					$templateVars["error"] = $domains->getLastError();
 				} else {
@@ -885,6 +898,7 @@ function awh_epp($params) {
 			case 'cancel':
 
 				$api->post('/domains/' . $domainname . '/hureg/cancel-epp');
+				HuregStatusCache::forget($domainname);
 
 				App::fqRedirect($moduleUrl . "&cancel_success=1");
 				break;

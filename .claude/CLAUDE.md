@@ -11,6 +11,8 @@ are all `awh`.
 | --- | --- |
 | `awh.php` | Module entry point: all `awh_*` registrar functions, with a `// Version: YYYYMMDD` comment at the top. |
 | `lib/ApiClient.php` | REST client (`WHMCS\Module\Registrar\Awh\ApiClient`). Live: `https://api.awh.hu`, test mode: `https://api-dev.awh.hu`. Build it with `ApiClient::fromParams($params)`. |
+| `lib/HuregStatusCache.php` | Cache for the .hu registry status (`/domains/{domain}/hureg/full-info`), stored in WHMCS transient data. Client-area hooks read through `get()`; code that needs live data uses `refresh()`; actions that change the status call `forget()`. |
+| `bin/populate-hu-cache.php` | CLI-only script that warms that cache for all .hu domains (for cron). |
 | `additionaldomainfields.inc.php` | Extra per-TLD registration fields (.hu, .ro, .uk, ...). |
 | `hooks.php`, `hooks/mod_clientarea.php` | Client-area hooks (`ClientAreaFooterOutput`, `ClientAreaPageDomains`, `ClientAreaDomainDetailsOutput`). |
 | `huregcontract.tpl` | .hu registration contract, rendered to PDF by `awh_huregcontract()`. |

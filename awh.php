@@ -338,11 +338,8 @@ function awh_RegisterDomain($params) {
 			'companyname' => $params['companyname'],
 		];
 
-		if ($params['country'] === 'HU') {
-			$contactFields['phonenumber'] = '36' . substr(preg_replace('/[^0-9]/', '', $params['phonenumber']), -9);
-		} else {
-			$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
-		}
+		// WHMCS stores phone numbers in international format (+36.301234567)
+		$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
 
 		if ($contactData['totalresults'] == 1) {
 			$existingId = $contactData['contacts']['contact'][0]['id'];
@@ -454,11 +451,8 @@ function awh_TransferDomain($params) {
 			'companyname' => $params['companyname'],
 		];
 
-		if ($params['country'] === 'HU') {
-			$contactFields['phonenumber'] = '36' . substr(preg_replace('/[^0-9]/', '', $params['phonenumber']), -9);
-		} else {
-			$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
-		}
+		// WHMCS stores phone numbers in international format (+36.301234567)
+		$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
 
 		if ($contactData['totalresults'] == 1) {
 			$existingId = $contactData['contacts']['contact'][0]['id'];

@@ -1,0 +1,107 @@
+# aWh Registrar Module for WHMCS
+
+A WHMCS registrar module that connects your WHMCS installation to the aWh
+domain reseller API. It registers, transfers, renews and manages domains, with
+extra support for Hungarian `.hu` domains.
+
+## Requirements
+
+| Component | Version |
+| --- | --- |
+| WHMCS | 8.x or 9.x |
+| PHP | 8.3 (with the cURL extension) |
+
+The module is tested with WHMCS 8 and 9 on PHP 8.3. It has no other
+dependencies: PDF contracts are generated with the TCPDF library that ships
+with WHMCS.
+
+You also need an aWh reseller account and its API token.
+
+## Features
+
+- Domain registration, transfer and renewal
+- Domain and transfer status synchronisation (expiry date, status)
+- Nameserver management (up to 5 nameservers)
+- Contact (WHOIS) details: view and modify
+- EPP / auth code retrieval
+- TLD and price import through the WHMCS registrar TLD sync (`.hu` prices are
+  not imported)
+- Extra registration fields for `.hu`, `.de`, `.eu`, `.fr`, `.ro`, `.uk` and
+  `.sk` domains, including their second-level zones
+- English, German and Hungarian language strings
+
+For `.hu` domains (`.hu` and its 31 second-level zones such as `.co.hu`):
+
+- EPP code request and cancellation page in the client area
+- Registry notifications page in the client area
+- Extended contact data (identifier type and number) on the domain contacts
+  page
+- "Incomplete" and "deprecated" markers in the client area domain list, and a
+  warning on the domain details page for domains that still need paperwork
+- Registration contract generated as a PDF and sent to the client in a
+  support ticket when a deed-based domain is transferred in
+
+## Installation
+
+1. Download the latest release:
+   <https://gitlab.com/csbitbt/awh-whmcs-client-module/-/releases/permalink/latest/downloads/awh-whmcs-module.zip>
+2. Unpack it into `modules/registrars/` in your WHMCS root. The zip contains a
+   single `awh` folder, so the module ends up in `modules/registrars/awh/`.
+3. Load the extra domain fields by adding this line to
+   `resources/domains/additionalfields.php` (create the file if it does not
+   exist, starting with `<?php`):
+
+   ```php
+   include ROOTDIR . '/modules/registrars/awh/additionaldomainfields.inc.php';
+   ```
+
+4. Load the module's language strings by including the module's language file
+   from the matching WHMCS override file. For Hungarian, add this line to
+   `lang/overrides/hungarian.php` (create the file if it does not exist,
+   starting with `<?php`):
+
+   ```php
+   include(ROOTDIR."/modules/registrars/awh/lang/hungarian.inc.php");
+   ```
+
+   Do the same for each language you use: `english.inc.php` in
+   `lang/overrides/english.php` and `german.inc.php` in
+   `lang/overrides/german.php`.
+5. In the WHMCS admin area, open **System Settings → Domain Registrars**,
+   activate **aWh Registrar Module for WHMCS** and fill in the settings below.
+6. Assign the module as the registrar of the TLDs you sell under **System
+   Settings → Domain Pricing**.
+
+## Configuration
+
+| Setting | Description |
+| --- | --- |
+| API Token | Bearer token of your aWh reseller account. |
+| Folder for generated .hu contracts | Absolute path of a folder the web server can write to. Generated contract PDFs are stored here as `<domain>.pdf`. Keep it outside the public web root. |
+| Test Mode | When ticked, the module talks to the test API (`api-dev.awh.hu`) instead of the live one (`api.awh.hu`). |
+
+### .hu contract prerequisites
+
+The contract flow for deed-based `.hu` transfers uses these parts of your WHMCS
+installation:
+
+- The contract folder set above must exist and be writable.
+- An email template of type **Domain** named `.hu doksi`. It receives the
+  merge fields `ticket_tid` and `ticket_c`, which identify the support ticket.
+- The support department with ID 1 and the admin user with ID 1: the ticket
+  holding the contract is opened in that department by that admin.
+- The contract carries your own branding: it prints `assets/img/logo.png`
+  from your WHMCS root, if that file exists.
+
+## Upgrading
+
+Unpack the new release over the existing `modules/registrars/awh/` folder.
+The include lines from the installation keep working, so nothing else needs
+to be redone.
+
+## Troubleshooting
+
+Every API request and response is recorded in the WHMCS module log
+(**System Logs → Module Log**, enable debug logging first) under the module
+name `awh`. The API token is masked in the log. Errors raised by the client
+area hooks are written to the WHMCS activity log with the prefix `awh hook:`.

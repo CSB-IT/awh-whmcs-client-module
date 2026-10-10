@@ -100,7 +100,7 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
 add_hook('ClientAreaDomainDetailsOutput', 99, function ($vars) {
 
     $whmcsDomain = $vars['domain'];
-    if ($whmcsDomain->registrar == 'awh') {
+    if ($whmcsDomain->registrar == 'awh' && awh_hookIsHuDomain($whmcsDomain->domain)) {
 
         try {
             $registrar = new Registrar;

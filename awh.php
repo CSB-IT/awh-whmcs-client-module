@@ -339,7 +339,7 @@ function awh_RegisterDomain($params) {
 		];
 
 		// WHMCS stores phone numbers in international format (+36.301234567)
-		$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
+		$contactFields['phonenumber'] = preg_replace('/(?!^\+)[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
 
 		if ($contactData['totalresults'] == 1) {
 			$existingId = $contactData['contacts']['contact'][0]['id'];
@@ -452,7 +452,7 @@ function awh_TransferDomain($params) {
 		];
 
 		// WHMCS stores phone numbers in international format (+36.301234567)
-		$contactFields['phonenumber'] = preg_replace('/[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
+		$contactFields['phonenumber'] = preg_replace('/(?!^\+)[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
 
 		if ($contactData['totalresults'] == 1) {
 			$existingId = $contactData['contacts']['contact'][0]['id'];

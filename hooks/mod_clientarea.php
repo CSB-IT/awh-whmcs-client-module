@@ -11,14 +11,22 @@ use WHMCS\Utility\Status;
 const CONTACT_EXT_TYPES = ['LEGAL_PERSON', 'NATURAL_PERSON', 'UNKNOWN'];
 const CONTACT_EXT_IDENTIFIER_TYPES = ['ID_CARD', 'PASSPORT_NUMBER', 'DRIVING_LICENSE', 'BIRTHDAY', 'RESIDENCE_PERMIT', 'TAX_IDENTIFIER', 'COMPANY_NUMBER', 'OTHER', 'UNKNOWN'];
 
+/**
+ * Check if a full domain name is under .hu (including its second-level zones).
+ */
+function awh_hookIsHuDomain(string $domain): bool {
+    $tld = substr($domain, strpos($domain, '.') + 1);
+    return $tld === 'hu' || str_ends_with($tld, '.hu');
+}
+
 add_hook('ClientAreaFooterOutput', 1, function ($vars) {
 
     if ( $vars['clientareaaction'] == "domaincontacts" && $vars['filename'] == "clientarea" && $vars['templatefile'] == "clientareadomaincontactinfo" ) {
 
         $whmcsDomain = Capsule::table('tbldomains')->find($vars['domainid']);
 
-        if ($whmcsDomain->registrar == 'awh') {
-// TODO: Check if .hu
+        // The extended contact fields only exist for .hu domains
+        if ($whmcsDomain->registrar == 'awh' && awh_hookIsHuDomain($whmcsDomain->domain)) {
             $registrar = new Registrar;
             $registrar->load('awh');
 
@@ -54,8 +62,7 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
             if ($whmcsDomain->registrar === 'awh') {
 
                 // Only check hureg status for .hu domains
-                $tld = substr($whmcsDomain->domain, strpos($whmcsDomain->domain, '.') + 1);
-                if ($tld !== 'hu' && !str_ends_with($tld, '.hu')) {
+                if (!awh_hookIsHuDomain($whmcsDomain->domain)) {
                     continue;
                 }
 

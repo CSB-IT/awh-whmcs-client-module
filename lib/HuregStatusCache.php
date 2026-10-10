@@ -73,6 +73,26 @@ class HuregStatusCache
         \WHMCS\TransientData::getInstance()->delete(self::key($domain));
     }
 
+    /**
+     * Remove cached statuses straight from the transient data table,
+     * including expired rows WHMCS has not purged yet.
+     *
+     * @param string|null $domain Only this domain, or every domain when null
+     * @return int Number of removed entries
+     */
+    public static function clear(?string $domain = null): int
+    {
+        $query = \WHMCS\Database\Capsule::table('tbltransientdata');
+
+        if ($domain !== null) {
+            $query->where('name', self::key($domain));
+        } else {
+            $query->where('name', 'like', self::KEY_PREFIX . '%');
+        }
+
+        return (int) $query->delete();
+    }
+
     private static function key(string $domain): string
     {
         return self::KEY_PREFIX . strtolower($domain);

@@ -133,7 +133,16 @@ lifetime, for example every 4 hours with the default lifetime of 8 hours:
 0 */4 * * * php /path/to/whmcs/modules/registrars/awh/bin/populate-hu-cache.php --quiet
 ```
 
-The script only runs from the command line; it refuses web requests.
+To empty the cache, for example after changing data at the registry by hand,
+run the second script. It removes the cached status of every domain from the
+`tbltransientdata` table, or of one domain with `--domain`, and accepts the
+same options:
+
+```sh
+php modules/registrars/awh/bin/clear-hu-cache.php
+```
+
+Both scripts only run from the command line; they refuse web requests.
 
 ## Upgrading
 

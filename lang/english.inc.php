@@ -79,18 +79,35 @@ $_LANG['awh_Incomplete'] = "Incomplete";
 $_LANG['awh_epp_document'] = "The domain name does not comply with the provisions of the current Domain Registration Rules; it is registered on a document-based basis and therefore does not have an EPP code.";
 $_LANG['awh_epp_sent'] = "The authorisation code has been sent to you via email.";
 
-$_LANG['ContactIdentifierType.ID_CARD'] = "Személyi igazolvány";
-$_LANG['ContactIdentifierType.PASSPORT_NUMBER'] = "Útlevél";
-$_LANG['ContactIdentifierType.DRIVING_LICENSE'] = "Jogosítvány";
-$_LANG['ContactIdentifierType.BIRTHDAY'] = "Születésnap";
-$_LANG['ContactIdentifierType.RESIDENCE_PERMIT'] = "Lakhatási engedély";
-$_LANG['ContactIdentifierType.TAX_IDENTIFIER'] = "Adószám";
-$_LANG['ContactIdentifierType.COMPANY_NUMBER'] = "Cégjegyzékszám";
-$_LANG['ContactIdentifierType.OTHER'] = "Egyéb";
-$_LANG['ContactIdentifierType.UNKNOWN'] = "Ismeretlen";
+$_LANG['awh_epp_request'] = "Request EPP code";
+$_LANG['awh_epp_cancel'] = "Cancel EPP code";
+$_LANG['awh_epp_cancelled'] = "The EPP code has been cancelled.";
+$_LANG['awh_transfer_missing_idnumber'] = "Missing ID card number.";
+$_LANG['awh_transfer_missing_company'] = "Missing company name";
+$_LANG['awh_transfer_missing_vat'] = "Missing VAT number";
+$_LANG['awh_transfer_locked'] = "Locked domain name";
+$_LANG['awh_transfer_missing_epp'] = "Confirmation-based domain name, missing EPP / Auth code";
+$_LANG['awh_contract_ticket_subject'] = "Contract for :domain";
+$_LANG['awh_contract_ticket_message'] = "## Dear :firstname :lastname,
 
-$_LANG['awh_domaincontactidentifiertype'] = "Azonosító típusa";
-$_LANG['awh_domaincontactidentifierexpirationdate'] = "Azonosító lejárata";
-$_LANG['awh_domaincontactidentifiernumber'] = "Azonosító";
-$_LANG['awh_orderForm_domaincontactdisclaimer'] = "A következő mezők kitöltése szükséges .hu domain név regisztrációjához.";
+To complete the domain name registration, please return the domain registration contract attached to this email to us by email.
+
+If the owner is a company, please also send us a specimen signature and sign the document with the company's authorised signature.
+
+You can also authenticate your contract electronically with an eIDAS-compliant digital signature.";
+
+$_LANG['ContactIdentifierType.ID_CARD'] = "ID card";
+$_LANG['ContactIdentifierType.PASSPORT_NUMBER'] = "Passport";
+$_LANG['ContactIdentifierType.DRIVING_LICENSE'] = "Driving licence";
+$_LANG['ContactIdentifierType.BIRTHDAY'] = "Date of birth";
+$_LANG['ContactIdentifierType.RESIDENCE_PERMIT'] = "Residence permit";
+$_LANG['ContactIdentifierType.TAX_IDENTIFIER'] = "Tax number";
+$_LANG['ContactIdentifierType.COMPANY_NUMBER'] = "Company registration number";
+$_LANG['ContactIdentifierType.OTHER'] = "Other";
+$_LANG['ContactIdentifierType.UNKNOWN'] = "Unknown";
+
+$_LANG['awh_domaincontactidentifiertype'] = "Identifier type";
+$_LANG['awh_domaincontactidentifierexpirationdate'] = "Identifier expiry date";
+$_LANG['awh_domaincontactidentifiernumber'] = "Identifier";
+$_LANG['awh_orderForm_domaincontactdisclaimer'] = "The following fields are required to register a .hu domain name.";
 ?>

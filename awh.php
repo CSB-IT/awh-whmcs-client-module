@@ -39,6 +39,41 @@ function awh_getDomainName(array $params): string {
     return $sld . '.' . $params['tld'];
 }
 
+/**
+ * Translate a module string into the client's language.
+ * Registrar functions also run from the admin area and from cron, where the
+ * active language is not the client's, so Lang::trans() can't be used for
+ * text that is sent to the client.
+ */
+function awh_clientLang(array $params, string $key, array $replace = []): string {
+	static $strings = [];
+
+	$language = strtolower($params['language'] ?? '');
+	if ( !preg_match('/^[a-z0-9_-]+$/', $language) ) {
+		$language = strtolower((string) \WHMCS\Config\Setting::getValue('Language'));
+	}
+	if ( !preg_match('/^[a-z0-9_-]+$/', $language) ) {
+		$language = 'english';
+	}
+
+	if ( !isset($strings[$language]) ) {
+		$_LANG = [];
+		$langFiles = [
+			__DIR__ . '/lang/english.inc.php',
+			__DIR__ . '/lang/' . $language . '.inc.php',
+			ROOTDIR . '/lang/overrides/' . $language . '.php',
+		];
+		foreach ($langFiles as $langFile) {
+			if ( file_exists($langFile) ) {
+				include $langFile;
+			}
+		}
+		$strings[$language] = $_LANG;
+	}
+
+	return strtr($strings[$language][$key] ?? $key, $replace);
+}
+
 function awh_getConfigArray() {
 	$configarray = array(
         'FriendlyName' => [
@@ -220,17 +255,17 @@ function awh_TransferDomain($params) {
 		if ( $params['additionalfields']['owernerType'] === "Individual" ) {
 
 			if ( empty($params['additionalfields']['idNumber']) ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Hiányzó személyi igazolvány szám."));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_missing_idnumber')));
 				return array( "error" => "Missing ID number" );
 			}
 
 		} elseif ( $params['additionalfields']['owernerType'] === "Sole Trader" || $params['additionalfields']['owernerType'] === "Company" ) {
 
 			if ( empty($params["companyname"]) ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Hiányzó cégnév"));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_missing_company')));
 				return array( "error" => "Missing company name" );
 			} elseif ( empty($params['additionalfields']['VATNumber']) ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Hiányzó adószám"));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_missing_vat')));
 				return array( "error" => "Missing VAT number" );
 			}
 		}
@@ -250,13 +285,13 @@ function awh_TransferDomain($params) {
 					}
 				}
 			} elseif ( $domain_transferlock ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Zárolt domain név"));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_locked')));
 				return array( "error" => "Transfer locked domain (T1)" );
 			} elseif ( $domain_registrylock ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Zárolt domain név"));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_locked')));
 				return array( "error" => "Registry locked domain (T3)" );
 			} elseif ( !$domain_deprecated && empty($params['eppcode']) ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => "Faktoros domain név, hiányzó EPP / Auth kód"));
+				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_missing_epp')));
 				return array( "error" => "Missing EPP code (T2)" );
 			}
 		} catch (\Throwable $e) {
@@ -522,14 +557,11 @@ function awh_huregcontract($params): bool {
 	$ticketresults = localAPI('OpenTicket', [
 		'deptid' => '1',
 		'admin' => '1',
-		'subject' => $domainname . " szerződése",
-		'message' => "## Tisztelt " . $params["lastname"] . ' ' . $params["firstname"] . "!
-
-A sikeres domain név regisztrációhoz még szükséges, hogy a jelen emailhez mellékelt domain regisztrációs szerződést részünkre emailben visszajutassa.
-
-Amennyiben a tulajdonos cég, úgy kérjük egy aláírási címpéldányt is juttassanak el részünkre és a küldött dokumentumot cégszerű aláírással lássák el.
-
-Szerződését hitelesítheti elektronikusan is eIDAS-nak megfelelő digitális aláírással.",
+		'subject' => awh_clientLang($params, 'awh_contract_ticket_subject', [':domain' => $domainname]),
+		'message' => awh_clientLang($params, 'awh_contract_ticket_message', [
+			':firstname' => $params['firstname'],
+			':lastname' => $params['lastname'],
+		]),
 		'clientid' => $params['userid'],
 		'domainid' => $params['domainid'],
 		'priority' => 'Medium',
@@ -661,7 +693,7 @@ function awh_notifications($params) {
 		return array(
 			'templatefile' => 'notifications',
 			'breadcrumb' => array(
-				$moduleUrl => 'Nyilvántartói értesítések',
+				$moduleUrl => Lang::trans('awh_registry_notification'),
 			),
 			'requirelogin' => true,
 			'vars' => $templateVars

@@ -79,18 +79,35 @@ $_LANG['awh_Incomplete'] = "Unvollständig";
 $_LANG['awh_epp_document'] = "Der Domainname entspricht nicht den Bestimmungen der geltenden Domain-Registrierungsrichtlinien und ist auf der Grundlage eines Dokuments registriert, weshalb kein EPP-Code zu ihm gehört.";
 $_LANG['awh_epp_sent'] = "Der Autorisierungscode wurde Ihnen per E-Mail zugesandt.";
 
-$_LANG['ContactIdentifierType.ID_CARD'] = "Személyi igazolvány";
-$_LANG['ContactIdentifierType.PASSPORT_NUMBER'] = "Útlevél";
-$_LANG['ContactIdentifierType.DRIVING_LICENSE'] = "Jogosítvány";
-$_LANG['ContactIdentifierType.BIRTHDAY'] = "Születésnap";
-$_LANG['ContactIdentifierType.RESIDENCE_PERMIT'] = "Lakhatási engedély";
-$_LANG['ContactIdentifierType.TAX_IDENTIFIER'] = "Adószám";
-$_LANG['ContactIdentifierType.COMPANY_NUMBER'] = "Cégjegyzékszám";
-$_LANG['ContactIdentifierType.OTHER'] = "Egyéb";
-$_LANG['ContactIdentifierType.UNKNOWN'] = "Ismeretlen";
+$_LANG['awh_epp_request'] = "EPP-Code anfordern";
+$_LANG['awh_epp_cancel'] = "EPP-Code widerrufen";
+$_LANG['awh_epp_cancelled'] = "Der EPP-Code wurde widerrufen.";
+$_LANG['awh_transfer_missing_idnumber'] = "Ausweisnummer fehlt.";
+$_LANG['awh_transfer_missing_company'] = "Firmenname fehlt";
+$_LANG['awh_transfer_missing_vat'] = "Steuernummer fehlt";
+$_LANG['awh_transfer_locked'] = "Gesperrter Domainname";
+$_LANG['awh_transfer_missing_epp'] = "Domainname mit Bestätigungsverfahren, EPP-/Auth-Code fehlt";
+$_LANG['awh_contract_ticket_subject'] = "Vertrag für :domain";
+$_LANG['awh_contract_ticket_message'] = "## Sehr geehrte/r :firstname :lastname,
 
-$_LANG['awh_domaincontactidentifiertype'] = "Azonosító típusa";
-$_LANG['awh_domaincontactidentifierexpirationdate'] = "Azonosító lejárata";
-$_LANG['awh_domaincontactidentifiernumber'] = "Azonosító";
-$_LANG['awh_orderForm_domaincontactdisclaimer'] = "A következő mezők kitöltése szükséges .hu domain név regisztrációjához.";
+für die erfolgreiche Registrierung des Domainnamens ist es noch erforderlich, dass Sie uns den dieser E-Mail beigefügten Domain-Registrierungsvertrag per E-Mail zurücksenden.
+
+Ist der Inhaber ein Unternehmen, senden Sie uns bitte auch ein Unterschriftsmuster und versehen Sie das Dokument mit der firmenmäßigen Zeichnung.
+
+Sie können Ihren Vertrag auch elektronisch mit einer eIDAS-konformen digitalen Signatur beglaubigen.";
+
+$_LANG['ContactIdentifierType.ID_CARD'] = "Personalausweis";
+$_LANG['ContactIdentifierType.PASSPORT_NUMBER'] = "Reisepass";
+$_LANG['ContactIdentifierType.DRIVING_LICENSE'] = "Führerschein";
+$_LANG['ContactIdentifierType.BIRTHDAY'] = "Geburtsdatum";
+$_LANG['ContactIdentifierType.RESIDENCE_PERMIT'] = "Aufenthaltserlaubnis";
+$_LANG['ContactIdentifierType.TAX_IDENTIFIER'] = "Steuernummer";
+$_LANG['ContactIdentifierType.COMPANY_NUMBER'] = "Handelsregisternummer";
+$_LANG['ContactIdentifierType.OTHER'] = "Sonstiges";
+$_LANG['ContactIdentifierType.UNKNOWN'] = "Unbekannt";
+
+$_LANG['awh_domaincontactidentifiertype'] = "Art des Identifikators";
+$_LANG['awh_domaincontactidentifierexpirationdate'] = "Ablaufdatum des Identifikators";
+$_LANG['awh_domaincontactidentifiernumber'] = "Identifikator";
+$_LANG['awh_orderForm_domaincontactdisclaimer'] = "Die folgenden Felder sind für die Registrierung eines .hu-Domainnamens erforderlich.";
 ?>

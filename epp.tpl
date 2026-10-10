@@ -15,19 +15,19 @@
         {/if}
 
         {if $cancel_success }
-            {include file="$template/includes/alert.tpl" level="success" message="Az EPP kód visszavonása megtörtént."}
+            {include file="$template/includes/alert.tpl" level="success" message="{lang key='awh_epp_cancelled'}"}
         {/if}
 
         {if $status != 'DRAFT'}
             {if $eppcode}
                 <form action="" enctype="multipart/form-data" method="POST">
                     {generate_token}
-                    <button name="task" value="cancel" class="btn btn-primary">EPP kód visszavonása</button>
+                    <button name="task" value="cancel" class="btn btn-primary">{lang key='awh_epp_cancel'}</button>
                 </form>
             {elseif !$error}
                 <form action="" enctype="multipart/form-data" method="POST">
                     {generate_token}
-                    <button name="task" value="getcode" class="btn btn-primary">EPP kód kérése</button>
+                    <button name="task" value="getcode" class="btn btn-primary">{lang key='awh_epp_request'}</button>
                 </form>
             {/if}
         {/if}

@@ -79,6 +79,23 @@ $_LANG['awh_Incomplete'] = "Hiányos";
 $_LANG['awh_epp_document'] = "A domain név nem felel meg a hatályos Domainregisztrációs Szabályzatban leírtaknak, dokumentum alapon nyilvántartott, ezért nem tartozik hozzá EPP kód.";
 $_LANG['awh_epp_sent'] = "Az engedélyezési kód emailben megküldve.";
 
+$_LANG['awh_epp_request'] = "EPP kód kérése";
+$_LANG['awh_epp_cancel'] = "EPP kód visszavonása";
+$_LANG['awh_epp_cancelled'] = "Az EPP kód visszavonása megtörtént.";
+$_LANG['awh_transfer_missing_idnumber'] = "Hiányzó személyi igazolvány szám.";
+$_LANG['awh_transfer_missing_company'] = "Hiányzó cégnév";
+$_LANG['awh_transfer_missing_vat'] = "Hiányzó adószám";
+$_LANG['awh_transfer_locked'] = "Zárolt domain név";
+$_LANG['awh_transfer_missing_epp'] = "Faktoros domain név, hiányzó EPP / Auth kód";
+$_LANG['awh_contract_ticket_subject'] = ":domain szerződése";
+$_LANG['awh_contract_ticket_message'] = "## Tisztelt :lastname :firstname!
+
+A sikeres domain név regisztrációhoz még szükséges, hogy a jelen emailhez mellékelt domain regisztrációs szerződést részünkre emailben visszajutassa.
+
+Amennyiben a tulajdonos cég, úgy kérjük egy aláírási címpéldányt is juttassanak el részünkre és a küldött dokumentumot cégszerű aláírással lássák el.
+
+Szerződését hitelesítheti elektronikusan is eIDAS-nak megfelelő digitális aláírással.";
+
 $_LANG['ContactIdentifierType.ID_CARD'] = "Személyi igazolvány";
 $_LANG['ContactIdentifierType.PASSPORT_NUMBER'] = "Útlevél";
 $_LANG['ContactIdentifierType.DRIVING_LICENSE'] = "Jogosítvány";

@@ -95,6 +95,20 @@ function awh_getConfigArray() {
             'Type' => 'text',
             'Size' => '100',
         ],
+        'contractDeptId' => [
+            'FriendlyName' => 'Support department ID for .hu contracts',
+            'Type' => 'text',
+            'Size' => '10',
+            'Default' => '1',
+            'Description' => 'The ticket carrying the contract is opened in this department',
+        ],
+        'contractEmailTemplate' => [
+            'FriendlyName' => 'Email template for .hu contracts',
+            'Type' => 'text',
+            'Size' => '60',
+            'Default' => '.hu doksi',
+            'Description' => 'Name of the Domain email template sent with the contract ticket',
+        ],
         'TestMode' => [
             'FriendlyName' => 'Test Mode',
             'Type' => 'yesno',
@@ -555,7 +569,7 @@ function awh_huregcontract($params): bool {
 
 	// Open support ticket with contract PDF attached
 	$ticketresults = localAPI('OpenTicket', [
-		'deptid' => '1',
+		'deptid' => trim($params['contractDeptId'] ?? '') ?: '1',
 		'admin' => '1',
 		'subject' => awh_clientLang($params, 'awh_contract_ticket_subject', [':domain' => $domainname]),
 		'message' => awh_clientLang($params, 'awh_contract_ticket_message', [
@@ -583,7 +597,7 @@ function awh_huregcontract($params): bool {
 	// Send notification email with ticket reference
 	localAPI('SendEmail', [
 		'id' => $params['domainid'],
-		'messagename' => '.hu doksi',
+		'messagename' => trim($params['contractEmailTemplate'] ?? '') ?: '.hu doksi',
 		'customtype' => 'domain',
 		'customvars' => base64_encode(serialize([
 			'ticket_tid' => $ticketresults['tid'],

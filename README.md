@@ -78,6 +78,8 @@ For `.hu` domains (`.hu` and its 31 second-level zones such as `.co.hu`):
 | --- | --- |
 | API Token | Bearer token of your aWh reseller account. |
 | Folder for generated .hu contracts | Absolute path of a folder the web server can write to. Generated contract PDFs are stored here as `<domain>.pdf`. Keep it outside the public web root. |
+| Support department ID for .hu contracts | ID of the support department in which the ticket carrying the contract is opened. Defaults to `1`. |
+| Email template for .hu contracts | Name of the email template sent to the client together with the contract ticket. Defaults to `.hu doksi`. |
 | Test Mode | When ticked, the module talks to the test API (`api-dev.awh.hu`) instead of the live one (`api.awh.hu`). |
 
 ### .hu contract prerequisites
@@ -86,10 +88,12 @@ The contract flow for deed-based `.hu` transfers uses these parts of your WHMCS
 installation:
 
 - The contract folder set above must exist and be writable.
-- An email template of type **Domain** named `.hu doksi`. It receives the
-  merge fields `ticket_tid` and `ticket_c`, which identify the support ticket.
-- The support department with ID 1 and the admin user with ID 1: the ticket
-  holding the contract is opened in that department by that admin.
+- An email template of type **Domain** with the name given in the settings
+  (`.hu doksi` by default). It receives the merge fields `ticket_tid` and
+  `ticket_c`, which identify the support ticket.
+- The support department given in the settings (ID 1 by default): the ticket
+  holding the contract is opened there. The ticket text is written in the
+  client's language.
 - The contract carries your own branding: it prints `assets/img/logo.png`
   from your WHMCS root, if that file exists.
 

@@ -11,7 +11,7 @@ namespace WHMCS\Module\Registrar\Awh;
 class HuregStatusCache
 {
     private const KEY_PREFIX = 'awh.hureg.';
-    private const DEFAULT_TTL_MINUTES = 60;
+    private const DEFAULT_TTL_MINUTES = 480;
 
     /**
      * Cache lifetime in seconds from the module settings. 0 disables the cache.

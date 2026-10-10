@@ -115,7 +115,7 @@ function awh_getConfigArray() {
             'FriendlyName' => 'Cache lifetime of the .hu status (minutes)',
             'Type' => 'text',
             'Size' => '10',
-            'Default' => '60',
+            'Default' => '480',
             'Description' => 'How long the client area reuses the .hu registry status of a domain, 0 turns the cache off',
         ],
         'TestMode' => [

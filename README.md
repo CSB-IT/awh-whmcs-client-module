@@ -84,7 +84,7 @@ For `.hu` domains (`.hu` and its 31 second-level zones such as `.co.hu`):
 | Folder for generated .hu contracts | Absolute path of a folder the web server can write to. Generated contract PDFs are stored here as `<domain>.pdf`. Keep it outside the public web root. |
 | Support department ID for .hu contracts | ID of the support department in which the ticket carrying the contract is opened. Defaults to `1`. |
 | Email template for .hu contracts | Name of the email template sent to the client together with the contract ticket. Defaults to `.hu doksi`. |
-| Cache lifetime of the .hu status (minutes) | How long the client area reuses the `.hu` registry status of a domain before asking the API again. Defaults to `60`; `0` turns the cache off. |
+| Cache lifetime of the .hu status (minutes) | How long the client area reuses the `.hu` registry status of a domain before asking the API again. Defaults to `480` (8 hours); `0` turns the cache off. |
 | Test Mode | When ticked, the module talks to the test API (`api-dev.awh.hu`) instead of the live one (`api.awh.hu`). |
 
 ### .hu contract prerequisites
@@ -127,10 +127,10 @@ module and exits with a non-zero code if any domain failed. Options:
 | `--quiet` | Print errors only. |
 
 To keep the cache always warm, run it from cron more often than the cache
-lifetime, for example every 30 minutes with the default lifetime of 60:
+lifetime, for example every 4 hours with the default lifetime of 8 hours:
 
 ```cron
-*/30 * * * * php /path/to/whmcs/modules/registrars/awh/bin/populate-hu-cache.php --quiet
+0 */4 * * * php /path/to/whmcs/modules/registrars/awh/bin/populate-hu-cache.php --quiet
 ```
 
 The script only runs from the command line; it refuses web requests.

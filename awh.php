@@ -232,6 +232,14 @@ function awh_AdminDomainsTabFields($params) {
 		return [];
 	}
 
+	// WHMCS calls this function with the domain data only (domainid, sld,
+	// tld, ...), without the module settings the other functions get
+	if ( !isset($params['ApiToken']) ) {
+		$registrar = new \WHMCS\Module\Registrar;
+		$registrar->load('awh');
+		$params += $registrar->getSettings();
+	}
+
 	$domain = awh_getDomainName($params);
 	$fields = [];
 

@@ -654,6 +654,7 @@ function awh_huregcontract($params): bool {
 		$owner['name'] = $params["companyname"];
 		$owner['idnumber'] = $params['additionalfields']['VATNumber'];
 	} elseif ( $params['additionalfields']['owernerType'] === "Sole Trader" ) {
+		$isIndividual = true;
 		$owner['name'] = $params["companyname"];
 		$owner['idnumber'] = $params['additionalfields']['VATNumber'];
 	}

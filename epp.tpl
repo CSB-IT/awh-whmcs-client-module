@@ -21,12 +21,12 @@
         {if $status != 'DRAFT'}
             {if $eppcode}
                 <form action="" enctype="multipart/form-data" method="POST">
-                    {generate_token}
+                    <input type="hidden" name="token" value="{$token}" />
                     <button name="task" value="cancel" class="btn btn-primary">{lang key='awh_epp_cancel'}</button>
                 </form>
             {elseif !$error}
                 <form action="" enctype="multipart/form-data" method="POST">
-                    {generate_token}
+                    <input type="hidden" name="token" value="{$token}" />
                     <button name="task" value="getcode" class="btn btn-primary">{lang key='awh_epp_request'}</button>
                 </form>
             {/if}

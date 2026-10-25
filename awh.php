@@ -864,7 +864,14 @@ function awh_epp($params) {
 			}
 		}
 
-		switch (filter_input(INPUT_POST, 'task')) {
+		$task = filter_input(INPUT_POST, 'task');
+
+		// WHMCS does not check the CSRF token for custom module pages
+		if ($task) {
+			check_token();
+		}
+
+		switch ($task) {
 			case 'getcode':
 
 				$domains = new \WHMCS\Domains;

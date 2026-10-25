@@ -289,76 +289,101 @@ function awh_GetNameservers($params) {
 	}
 }
 
+/**
+ * Check the registrant data a .hu domain requires.
+ *
+ * @return array|null [error for the admin, language key of the reason for the
+ *                    client], or null when nothing is missing
+ */
+function awh_checkHuRegistrant(array $params): ?array {
+	$ownerType = $params['additionalfields']['owernerType'] ?? '';
+
+	if ( $ownerType === "Individual" ) {
+		if ( empty($params['additionalfields']['idNumber']) ) {
+			return ["Missing ID number", 'awh_transfer_missing_idnumber'];
+		}
+	} elseif ( $ownerType === "Sole Trader" || $ownerType === "Company" ) {
+		if ( empty($params["companyname"]) ) {
+			return ["Missing company name", 'awh_transfer_missing_company'];
+		} elseif ( empty($params['additionalfields']['VATNumber']) ) {
+			return ["Missing VAT number", 'awh_transfer_missing_vat'];
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Create or update the registrant contact at the API.
+ *
+ * @return int The contact ID for the order
+ * @throws \Exception on HTTP or API error
+ */
+function awh_saveRegistrantContact(ApiClient $api, array $params): int {
+	// Check if contact already exists
+	$contactData = $api->get('/contacts', ['email' => $params['email']]);
+
+	$contactFields = [
+		'firstname' => $params['firstname'],
+		'lastname' => $params['lastname'],
+		'email' => $params['email'],
+		'address1' => $params['address1'],
+		'address2' => $params['address2'],
+		'city' => $params['city'],
+		'state' => $params['state'],
+		'postcode' => $params['postcode'],
+		'country' => $params['country'],
+		'companyname' => $params['companyname'],
+	];
+
+	// WHMCS stores phone numbers in international format (+36.301234567)
+	$contactFields['phonenumber'] = preg_replace('/(?!^\+)[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
+
+	if ($contactData['totalresults'] == 1) {
+		$existingId = $contactData['contacts']['contact'][0]['id'];
+		$contactResult = $api->patch('/contacts/' . $existingId, $contactFields);
+	} else {
+		$contactResult = $api->post('/contacts', $contactFields);
+	}
+
+	return (int) $contactResult['contactid'];
+}
+
+/**
+ * Place a register or transfer order for the domain.
+ *
+ * @param array $extra Additional order fields, e.g. the EPP code of a transfer
+ * @throws \Exception on HTTP or API error
+ */
+function awh_placeDomainOrder(ApiClient $api, array $params, string $type, array $extra = []): void {
+	$orderBody = [
+		'domain' => [awh_getDomainName($params)],
+		'domaintype' => [$type],
+		'regperiod' => [$params['regperiod']],
+		'domainfields' => [base64_encode(serialize($params['additionalfields']))],
+		'nameserver1' => $params['ns1'],
+		'nameserver2' => $params['ns2'],
+		'contactid' => awh_saveRegistrantContact($api, $params),
+	] + $extra;
+	if ($params['ns3']) {
+		$orderBody['nameserver3'] = $params['ns3'];
+	}
+	if ($params['ns4']) {
+		$orderBody['nameserver4'] = $params['ns4'];
+	}
+
+	$api->post('/orders', $orderBody);
+}
+
 function awh_RegisterDomain($params) {
-	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
-	if ( awh_isHuTld($params['tld']) ) {
-
-		if ( $params['additionalfields']['owernerType'] === "Individual" ) {
-
-			if ( empty($params['additionalfields']['idNumber']) ) {
-				return array( "error" => "Missing ID number" );
-			}
-
-		} elseif ( $params['additionalfields']['owernerType'] === "Sole Trader" || $params['additionalfields']['owernerType'] === "Company" ) {
-
-			if ( empty($params["companyname"]) ) {
-				return array( "error" => "Missing company name" );
-			} elseif ( empty($params['additionalfields']['VATNumber']) ) {
-				return array( "error" => "Missing VAT number" );
-			}
-		}
-
+	if ( awh_isHuTld($params['tld']) && ($missing = awh_checkHuRegistrant($params)) ) {
+		return ['error' => $missing[0]];
 	}
 
 	try {
-		// Check if contact already exists
-		$contactData = $api->get('/contacts', ['email' => $params['email']]);
-
-		$contactFields = [
-			'firstname' => $params['firstname'],
-			'lastname' => $params['lastname'],
-			'email' => $params['email'],
-			'address1' => $params['address1'],
-			'address2' => $params['address2'],
-			'city' => $params['city'],
-			'state' => $params['state'],
-			'postcode' => $params['postcode'],
-			'country' => $params['country'],
-			'companyname' => $params['companyname'],
-		];
-
-		// WHMCS stores phone numbers in international format (+36.301234567)
-		$contactFields['phonenumber'] = preg_replace('/(?!^\+)[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
-
-		if ($contactData['totalresults'] == 1) {
-			$existingId = $contactData['contacts']['contact'][0]['id'];
-			$contactResult = $api->patch('/contacts/' . $existingId, $contactFields);
-			$ownerID = $contactResult['contactid'];
-		} else {
-			$contactResult = $api->post('/contacts', $contactFields);
-			$ownerID = $contactResult['contactid'];
-		}
-
-		// Place the order
-		$orderBody = [
-			'domain' => [$domain],
-			'domaintype' => ['register'],
-			'regperiod' => [$params['regperiod']],
-			'domainfields' => [base64_encode(serialize($params['additionalfields']))],
-			'nameserver1' => $params['ns1'],
-			'nameserver2' => $params['ns2'],
-			'contactid' => $ownerID,
-		];
-		if ($params['ns3']) {
-			$orderBody['nameserver3'] = $params['ns3'];
-		}
-		if ($params['ns4']) {
-			$orderBody['nameserver4'] = $params['ns4'];
-		}
-
-		$api->post('/orders', $orderBody);
+		awh_placeDomainOrder($api, $params, 'register');
 
 		return [
 			'success' => true,
@@ -376,22 +401,9 @@ function awh_TransferDomain($params) {
 
 	if ( awh_isHuTld($params['tld']) ) {
 
-		if ( $params['additionalfields']['owernerType'] === "Individual" ) {
-
-			if ( empty($params['additionalfields']['idNumber']) ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_missing_idnumber')));
-				return array( "error" => "Missing ID number" );
-			}
-
-		} elseif ( $params['additionalfields']['owernerType'] === "Sole Trader" || $params['additionalfields']['owernerType'] === "Company" ) {
-
-			if ( empty($params["companyname"]) ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_missing_company')));
-				return array( "error" => "Missing company name" );
-			} elseif ( empty($params['additionalfields']['VATNumber']) ) {
-				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_missing_vat')));
-				return array( "error" => "Missing VAT number" );
-			}
+		if ( $missing = awh_checkHuRegistrant($params) ) {
+			sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, $missing[1])));
+			return ['error' => $missing[0]];
 		}
 
 		try {
@@ -414,7 +426,7 @@ function awh_TransferDomain($params) {
 			} elseif ( $domain_registrylock ) {
 				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_locked')));
 				return array( "error" => "Registry locked domain (T3)" );
-			} elseif ( !$domain_deprecated && empty($params['eppcode']) ) {
+			} elseif ( empty($params['eppcode']) ) {
 				sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, 'awh_transfer_missing_epp')));
 				return array( "error" => "Missing EPP code (T2)" );
 			}
@@ -426,53 +438,7 @@ function awh_TransferDomain($params) {
 	}
 
 	try {
-		// Check if contact already exists
-		$contactData = $api->get('/contacts', ['email' => $params['email']]);
-
-		$contactFields = [
-			'firstname' => $params['firstname'],
-			'lastname' => $params['lastname'],
-			'email' => $params['email'],
-			'address1' => $params['address1'],
-			'address2' => $params['address2'],
-			'city' => $params['city'],
-			'state' => $params['state'],
-			'postcode' => $params['postcode'],
-			'country' => $params['country'],
-			'companyname' => $params['companyname'],
-		];
-
-		// WHMCS stores phone numbers in international format (+36.301234567)
-		$contactFields['phonenumber'] = preg_replace('/(?!^\+)[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
-
-		if ($contactData['totalresults'] == 1) {
-			$existingId = $contactData['contacts']['contact'][0]['id'];
-			$contactResult = $api->patch('/contacts/' . $existingId, $contactFields);
-			$ownerID = $contactResult['contactid'];
-		} else {
-			$contactResult = $api->post('/contacts', $contactFields);
-			$ownerID = $contactResult['contactid'];
-		}
-
-		// Place the order
-		$orderBody = [
-			'domain' => [$domain],
-			'domaintype' => ['transfer'],
-			'regperiod' => [$params['regperiod']],
-			'eppcode' => [$params['transfersecret']],
-			'domainfields' => [base64_encode(serialize($params['additionalfields']))],
-			'nameserver1' => $params['ns1'],
-			'nameserver2' => $params['ns2'],
-			'contactid' => $ownerID,
-		];
-		if ($params['ns3']) {
-			$orderBody['nameserver3'] = $params['ns3'];
-		}
-		if ($params['ns4']) {
-			$orderBody['nameserver4'] = $params['ns4'];
-		}
-
-		$api->post('/orders', $orderBody);
+		awh_placeDomainOrder($api, $params, 'transfer', ['eppcode' => [$params['transfersecret']]]);
 
 		return [
 			'success' => true,

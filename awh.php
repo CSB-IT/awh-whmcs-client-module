@@ -739,26 +739,41 @@ function awh_GetTldPricing(array $params) {
 		$apiresults = $api->get('/tlds');
 
 		$results = new ResultsList;
+		$currency = $apiresults['currency']['code'];
+
+		// Whole units for HUF, as before; other currencies keep their cents
+		$decimals = $currency === 'HUF' ? 0 : 2;
+		$price = function (?array $prices, int $years) use ($decimals) {
+			$value = $prices[$years] ?? ($prices ? reset($prices) : 0);
+			return number_format((float) $value, $decimals, '.', '');
+		};
 
 		foreach ($apiresults['pricing'] as $key => $extension) {
 
-			if ( $key !== "hu" ) {
-				$item = (new ImportItem)
-					->setExtension($key)
-					->setMinYears('1')
-					->setMaxYears(count($extension['register']))
-					->setRegisterPrice(number_format($extension['register']['1'], 0, '', ''))
-					->setRenewPrice(number_format($extension['renew']['1'], 0, '', ''))
-					->setTransferPrice(number_format($extension['transfer']['1'], 0, '', ''))
-					->setRedemptionFeeDays($extension['redemption_period_days'])
-					->setCurrency($apiresults['currency']['code']);
-
-				$results[] = $item;
+			if ( $key === "hu" || empty($extension['register']) ) {
+				continue;
 			}
+
+			// The years offered, e.g. 1 to 10; not every TLD starts at 1
+			$years = array_map('intval', array_keys($extension['register']));
+			$minYears = min($years);
+
+			$item = (new ImportItem)
+				->setExtension($key)
+				->setMinYears($minYears)
+				->setMaxYears(max($years))
+				->setRegisterPrice($price($extension['register'], $minYears))
+				->setRenewPrice($price($extension['renew'] ?? null, $minYears))
+				->setTransferPrice($price($extension['transfer'] ?? null, 1))
+				->setRedemptionFeeDays($extension['redemption_period_days'])
+				->setCurrency($currency);
+
+			$results[] = $item;
 		}
 
 		return $results;
 	} catch (\Throwable $e) {
+		logModuleCall('awh', 'GetTldPricing', [], $e->getMessage(), null, []);
 		return ['error' => $e->getMessage()];
 	}
 }

@@ -98,6 +98,7 @@ function awh_getConfigArray() {
             'FriendlyName' => 'Folder for generated .hu contracts',
             'Type' => 'text',
             'Size' => '100',
+            'Description' => 'Absolute path, writable by the web server and outside the public web root: the contracts hold the registrants\' ID numbers',
         ],
         'contractDeptId' => [
             'FriendlyName' => 'Support department ID for .hu contracts',
@@ -157,6 +158,17 @@ function awh_AdminCustomButtonArray($params) {
 /**
  * Admin button: generate the .hu contract again and send it to the client.
  */
+/**
+ * Path of the contract PDF of a domain, or null when no folder is set.
+ */
+function awh_contractFile(array $params): ?string {
+	$contractDir = rtrim(trim($params['contractPath'] ?? ''), '/');
+	if ( $contractDir === '' ) {
+		return null;
+	}
+	return $contractDir . '/' . awh_getDomainName($params) . '.pdf';
+}
+
 function awh_regeneratecontract($params) {
 	if ( !awh_isHuTld($params['tld']) ) {
 		return ['error' => 'Contracts exist only for .hu domains'];
@@ -236,10 +248,14 @@ function awh_AdminDomainsTabFields($params) {
 		$fields['.hu registry status'] = 'Could not be retrieved: ' . htmlspecialchars($e->getMessage());
 	}
 
-	$contractFile = rtrim($params['contractPath'] ?? '', '/') . '/' . $domain . '.pdf';
-	$fields['.hu contract'] = file_exists($contractFile)
-		? 'Generated on ' . date('Y-m-d H:i', filemtime($contractFile))
-		: 'Not generated';
+	$contractFile = awh_contractFile($params);
+	if ( $contractFile === null ) {
+		$fields['.hu contract'] = 'The contract folder is not set in the module settings';
+	} else {
+		$fields['.hu contract'] = file_exists($contractFile)
+			? 'Generated on ' . date('Y-m-d H:i', filemtime($contractFile))
+			: 'Not generated';
+	}
 
 	return $fields;
 }
@@ -430,8 +446,8 @@ function awh_TransferDomain($params) {
 			$domain_registrylock = HuDomain::flag($result, ['getDomainExtIsRegistryLocked']);
 
 			if ( $domain_deprecated ) {
-				$contractDir = rtrim($params['contractPath'], '/');
-				if ( !file_exists($contractDir . '/' . $domain . '.pdf')  ) {
+				$contractFile = awh_contractFile($params);
+				if ( $contractFile === null || !file_exists($contractFile) ) {
 					if (!awh_huregcontract($params)) {
 						return ['error' => 'Failed to generate domain contract'];
 					}
@@ -598,6 +614,13 @@ function awh_huregcontract($params): bool {
 	global $whmcs;
 	global $_LANG;
 
+	// Without a folder the PDF would be written to the filesystem root
+	$savePath = awh_contractFile($params);
+	if ($savePath === null) {
+		logActivity('awh_huregcontract: The contract folder is not set in the module settings');
+		return false;
+	}
+
 	$langfilepath = ROOTDIR . "/lang/" . $params['language'] . ".php";
 	$langfileoverridespath = ROOTDIR . "/lang/overrides/" . $params['language'] . ".php";
 	if (file_exists($langfilepath)) {
@@ -653,8 +676,6 @@ function awh_huregcontract($params): bool {
 	}
 
 	// Save PDF to disk
-	$contractDir = rtrim($params['contractPath'], '/');
-	$savePath = $contractDir . '/' . $domainname . '.pdf';
 	if (!file_put_contents($savePath, $content)) {
 		logActivity('awh_huregcontract: Failed to save PDF to ' . $savePath);
 		return false;

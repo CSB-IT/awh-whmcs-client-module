@@ -4,6 +4,7 @@ require_once __DIR__ . '/../lib/ApiClient.php';
 require_once __DIR__ . '/../lib/HuregStatusCache.php';
 require_once __DIR__ . '/../lib/HuDomain.php';
 use WHMCS\Module\Registrar\Awh\ApiClient;
+use WHMCS\Module\Registrar\Awh\ApiConnectionException;
 use WHMCS\Module\Registrar\Awh\HuDomain;
 use WHMCS\Module\Registrar\Awh\HuregStatusCache;
 
@@ -88,6 +89,11 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
                     } else if ( HuDomain::flag($result, ['getDomainExtIsDeprecated']) ) {
                         $vars['domains'][$index]['statusClass'] .= ' deprecated';
                     }
+                } catch (ApiConnectionException $e) {
+                    // Failures are not cached: without this, each domain would
+                    // wait for its own timeout on every page view
+                    logActivity('awh hook: ' . $e->getMessage());
+                    break;
                 } catch (\Throwable $e) {
                     logActivity('awh hook: ' . $e->getMessage());
                 }

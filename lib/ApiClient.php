@@ -2,6 +2,8 @@
 
 namespace WHMCS\Module\Registrar\Awh;
 
+require_once __DIR__ . '/ApiConnectionException.php';
+
 class ApiClient
 {
     private const LIVE_URL = 'https://api.awh.hu';
@@ -23,7 +25,8 @@ class ApiClient
      * @param string $endpoint e.g. '/domains' or '/domains/example.com/nameservers'
      * @param array $queryParams Optional query string parameters
      * @return array The 'data' key from the JSON response
-     * @throws \Exception on HTTP or API error
+     * @throws ApiConnectionException when the API cannot be reached
+     * @throws \Exception on API error
      */
     public function get(string $endpoint, array $queryParams = []): array
     {
@@ -103,6 +106,7 @@ class ApiClient
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
@@ -126,7 +130,7 @@ class ApiClient
         if (curl_errno($ch)) {
             $error = curl_error($ch);
             curl_close($ch);
-            throw new \Exception('cURL Error: ' . $error);
+            throw new ApiConnectionException('cURL Error: ' . $error);
         }
 
         curl_close($ch);

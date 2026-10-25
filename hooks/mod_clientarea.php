@@ -13,9 +13,6 @@ use WHMCS\Module\Registrar;
 use WHMCS\Database\Capsule;
 use WHMCS\Utility\Status;
 
-const CONTACT_EXT_TYPES = ['LEGAL_PERSON', 'NATURAL_PERSON', 'UNKNOWN'];
-const CONTACT_EXT_IDENTIFIER_TYPES = ['ID_CARD', 'PASSPORT_NUMBER', 'DRIVING_LICENSE', 'BIRTHDAY', 'RESIDENCE_PERMIT', 'TAX_IDENTIFIER', 'COMPANY_NUMBER', 'OTHER', 'UNKNOWN'];
-
 add_hook('ClientAreaFooterOutput', 1, function ($vars) {
 
     if ( $vars['clientareaaction'] == "domaincontacts" && $vars['filename'] == "clientarea" && $vars['templatefile'] == "clientareadomaincontactinfo" ) {
@@ -23,12 +20,14 @@ add_hook('ClientAreaFooterOutput', 1, function ($vars) {
         $whmcsDomain = Capsule::table('tbldomains')->find($vars['domainid']);
 
         // The extended contact fields only exist for .hu domains
-        if ($whmcsDomain->registrar == 'awh' && HuDomain::isDomain($whmcsDomain->domain)) {
+        if ($whmcsDomain && $whmcsDomain->registrar == 'awh' && HuDomain::isDomain($whmcsDomain->domain)) {
             $registrar = new Registrar;
             $registrar->load('awh');
 
+            $identifierTypes = ['ID_CARD', 'PASSPORT_NUMBER', 'DRIVING_LICENSE', 'BIRTHDAY', 'RESIDENCE_PERMIT', 'TAX_IDENTIFIER', 'COMPANY_NUMBER', 'OTHER', 'UNKNOWN'];
+
             $identityOptions = [];
-            foreach (CONTACT_EXT_IDENTIFIER_TYPES as $identifierType) {
+            foreach ($identifierTypes as $identifierType) {
                 $s = 'ContactIdentifierType.' . $identifierType;
                 $identityOptions[$identifierType] = Lang::trans($s);
             }

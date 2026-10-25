@@ -868,16 +868,16 @@ function awh_epp($params) {
 			case 'getcode':
 
 				$domains = new \WHMCS\Domains;
-				$domainData = $domains->getDomainsDatabyID($params['domainid']);
+				$domains->getDomainsDatabyID($params['domainid']);
 
-				$templateVars["domainid"] = $domainData["id"];
-				$templateVars["domain"] = $domainData["domain"];
 				$success = $domains->moduleCall("GetEPPCode");
 				HuregStatusCache::forget($domainname);
+
+				// On failure, show the page with the error instead of redirecting,
+				// which would lose it; nothing changed, so a reload is harmless
 				if (!$success) {
 					$templateVars["error"] = $domains->getLastError();
-				} else {
-					$templateVars["eppcode"] = htmlspecialchars($domains->getModuleReturn("eppcode"));
+					break;
 				}
 
 				App::fqRedirect($moduleUrl);

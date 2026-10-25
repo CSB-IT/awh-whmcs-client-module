@@ -14,7 +14,9 @@
         select.name = input.name;
         select.className= input.className;
         select.value = input.value;
-        select.setAttribute('data-original-value',input.getAttribute('data-original-value'));
+        if (input.hasAttribute('data-original-value')) {
+            select.setAttribute('data-original-value', input.getAttribute('data-original-value'));
+        }
 
         
 

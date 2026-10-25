@@ -12,7 +12,9 @@ use WHMCS\Carbon;
 
 require_once __DIR__ . '/lib/ApiClient.php';
 require_once __DIR__ . '/lib/HuregStatusCache.php';
+require_once __DIR__ . '/lib/HuDomain.php';
 use WHMCS\Module\Registrar\Awh\ApiClient;
+use WHMCS\Module\Registrar\Awh\HuDomain;
 use WHMCS\Module\Registrar\Awh\HuregStatusCache;
 
 /**
@@ -176,25 +178,6 @@ function awh_regeneratecontract($params) {
 }
 
 /**
- * Read a .hu registry flag from a hureg API result.
- * The API returns flags either as booleans or as 'true' / 'false' strings.
- *
- * @return bool|null null when the result has none of the given keys
- */
-function awh_huFlag(array $result, array $keys): ?bool {
-	$found = false;
-	foreach ($keys as $key) {
-		if ( array_key_exists($key, $result) ) {
-			$found = true;
-			if ( filter_var($result[$key], FILTER_VALIDATE_BOOLEAN) ) {
-				return true;
-			}
-		}
-	}
-	return $found ? false : null;
-}
-
-/**
  * Render the .hu registry flags as labels for the admin domain page.
  */
 function awh_huStatusHtml(array $result): string {
@@ -208,7 +191,7 @@ function awh_huStatusHtml(array $result): string {
 	$active = [];
 	$unknown = [];
 	foreach ($flags as $label => $keys) {
-		$value = awh_huFlag($result, $keys);
+		$value = HuDomain::flag($result, $keys);
 		if ( $value === true ) {
 			$active[] = '<span class="label label-warning">' . $label . '</span>';
 		} elseif ( $value === null ) {
@@ -414,9 +397,9 @@ function awh_TransferDomain($params) {
 		try {
 			$result = $api->get('/domains/' . $domain . '/hureg/check');
 
-			$domain_deprecated = $result['getDomainExtIsDeprecated'];
-			$domain_transferlock = $result['getDomainExtIsTransferLocked'];
-			$domain_registrylock = $result['getDomainExtIsRegistryLocked'];
+			$domain_deprecated = HuDomain::flag($result, ['getDomainExtIsDeprecated']);
+			$domain_transferlock = HuDomain::flag($result, ['getDomainExtIsTransferLocked']);
+			$domain_registrylock = HuDomain::flag($result, ['getDomainExtIsRegistryLocked']);
 
 			if ( $domain_deprecated ) {
 				$contractDir = rtrim($params['contractPath'], '/');
@@ -863,7 +846,7 @@ function awh_epp($params) {
 			'cancel_success' => !empty($_REQUEST['cancel_success']),
 		];
 
-		if ( $result['getDomainExtIsDeprecated'] === 'true') {
+		if ( HuDomain::flag($result, ['getDomainExtIsDeprecated']) ) {
 			$templateVars["error"] = Lang::trans('awh_epp_document');
 		} else if ( $result['getDomainAuthInfoStatus'] ) {
 

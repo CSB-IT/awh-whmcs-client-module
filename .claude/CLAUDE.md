@@ -12,6 +12,7 @@ are all `awh`.
 | `awh.php` | Module entry point: all `awh_*` registrar functions, with a `// Version: YYYYMMDD` comment at the top. |
 | `lib/ApiClient.php` | REST client (`WHMCS\Module\Registrar\Awh\ApiClient`). Live: `https://api.awh.hu`, test mode: `https://api-dev.awh.hu`. Build it with `ApiClient::fromParams($params)`. |
 | `lib/HuregStatusCache.php` | Cache for the .hu registry status (`/domains/{domain}/hureg/full-info`), stored in WHMCS transient data. Client-area hooks read through `get()`; code that needs live data uses `refresh()`; actions that change the status call `forget()`. |
+| `lib/HuDomain.php` | Helpers for .hu domains shared by `awh.php` and the hooks. `HuDomain::flag()` reads a registry flag from a hureg result; the API sends flags as booleans or as `'true'`/`'false'` strings, so never test them directly. |
 | `bin/populate-hu-cache.php` | CLI-only script that warms that cache for all .hu domains (for cron). |
 | `bin/clear-hu-cache.php` | CLI-only script that deletes the cached statuses (`awh.hureg.*` rows in `tbltransientdata`). |
 | `bin/bootstrap.php` | Shared start-up of the CLI scripts: CLI guard, options, WHMCS `init.php`. |

@@ -2,7 +2,9 @@
 
 require_once __DIR__ . '/../lib/ApiClient.php';
 require_once __DIR__ . '/../lib/HuregStatusCache.php';
+require_once __DIR__ . '/../lib/HuDomain.php';
 use WHMCS\Module\Registrar\Awh\ApiClient;
+use WHMCS\Module\Registrar\Awh\HuDomain;
 use WHMCS\Module\Registrar\Awh\HuregStatusCache;
 
 use WHMCS\Application\Support\Facades\Lang;
@@ -81,9 +83,9 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
 
                     $result = HuregStatusCache::get($api, $whmcsDomain->domain, $cacheTtl);
 
-                    if ( $result['getDomainExtIsRequestedIncomplete'] || $result['getDomainExtIsPendingTransferIncomplete'] ) {
+                    if ( HuDomain::flag($result, ['getDomainExtIsRequestedIncomplete', 'getDomainExtIsPendingTransferIncomplete']) ) {
                         $vars['domains'][$index]['statusClass'] .= ' incomplete';
-                    } else if ( $result['getDomainExtIsDeprecated'] ) {
+                    } else if ( HuDomain::flag($result, ['getDomainExtIsDeprecated']) ) {
                         $vars['domains'][$index]['statusClass'] .= ' deprecated';
                     }
                 } catch (\Throwable $e) {
@@ -114,7 +116,7 @@ add_hook('ClientAreaDomainDetailsOutput', 99, function ($vars) {
             $api = new ApiClient($settings['ApiToken'], ($settings['TestMode'] ?? '') === 'on');
             $result = HuregStatusCache::get($api, $whmcsDomain->domain, HuregStatusCache::ttlFromSettings($settings));
 
-            if ( $result['getDomainExtIsDeprecated'] ) {
+            if ( HuDomain::flag($result, ['getDomainExtIsDeprecated']) ) {
                 $msg = Lang::trans('awh_document_desc');
                 return processSingleTemplate($registrar->findTemplate('alert.tpl'), [
                     'level' => 'warning',

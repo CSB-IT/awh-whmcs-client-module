@@ -382,11 +382,10 @@ function awh_placeDomainOrder(ApiClient $api, array $params, string $type, array
 		'nameserver2' => $params['ns2'],
 		'contactid' => awh_saveRegistrantContact($api, $params),
 	] + $extra;
-	if ($params['ns3']) {
-		$orderBody['nameserver3'] = $params['ns3'];
-	}
-	if ($params['ns4']) {
-		$orderBody['nameserver4'] = $params['ns4'];
+	foreach ([3, 4, 5] as $n) {
+		if ( !empty($params['ns' . $n]) ) {
+			$orderBody['nameserver' . $n] = $params['ns' . $n];
+		}
 	}
 
 	$api->post('/orders', $orderBody);

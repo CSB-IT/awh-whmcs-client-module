@@ -621,16 +621,6 @@ function awh_huregcontract($params): bool {
 		return false;
 	}
 
-	$langfilepath = ROOTDIR . "/lang/" . $params['language'] . ".php";
-	$langfileoverridespath = ROOTDIR . "/lang/overrides/" . $params['language'] . ".php";
-	if (file_exists($langfilepath)) {
-		$_LANG = array();
-		include $langfilepath;
-		if (file_exists($langfileoverridespath)) {
-			include $langfileoverridespath;
-		}
-	}
-
 	$domainname = awh_getDomainName($params);
 
 	$owner = [];
@@ -654,13 +644,33 @@ function awh_huregcontract($params): bool {
 	$owner['email'] = $params["email"];
 	$owner['city'] = $params["original"]["city"];
 
-	// Build HTML contract from template
-	include __DIR__ . "/huregcontract.tpl";
+	// Write the contract in the client's language. $_LANG is swapped only
+	// for this and restored afterwards, so the rest of the request (e.g. the
+	// admin page after Regenerate .hu contract) keeps the active language.
+	$savedLang = $_LANG;
+	$language = strtolower($params['language'] ?? '');
+	$langfilepath = ROOTDIR . "/lang/" . $language . ".php";
+	$langfileoverridespath = ROOTDIR . "/lang/overrides/" . $language . ".php";
+	try {
+		if (preg_match('/^[a-z0-9_-]+$/', $language) && file_exists($langfilepath)) {
+			$_LANG = array();
+			include $langfilepath;
+			if (file_exists($langfileoverridespath)) {
+				include $langfileoverridespath;
+			}
+		}
+
+		// Build HTML contract from template
+		include __DIR__ . "/huregcontract.tpl";
+		$title = $domainname . ' - ' . $whmcs->get_lang('awh_contract');
+	} finally {
+		$_LANG = $savedLang;
+	}
 
 	// Generate PDF using TCPDF (bundled with WHMCS)
 	$pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8');
 	$pdf->SetCreator('AWH Registrar Module');
-	$pdf->SetTitle($domainname . ' - ' . $whmcs->get_lang('awh_contract'));
+	$pdf->SetTitle($title);
 	$pdf->SetMargins(14, 10, 14);
 	$pdf->SetAutoPageBreak(true, 10);
 	$pdf->SetFont('dejavusans', '', 10);

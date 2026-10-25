@@ -87,6 +87,7 @@ $_LANG['awh_transfer_missing_company'] = "Hiányzó cégnév";
 $_LANG['awh_transfer_missing_vat'] = "Hiányzó adószám";
 $_LANG['awh_transfer_locked'] = "Zárolt domain név";
 $_LANG['awh_transfer_missing_epp'] = "Faktoros domain név, hiányzó EPP / Auth kód";
+$_LANG['awh_transfer_cancelled'] = "A regisztrátorváltás nem fejeződött be: a regisztrátornál törölték.";
 $_LANG['awh_contract_ticket_subject'] = ":domain szerződése";
 $_LANG['awh_contract_ticket_message'] = "## Tisztelt :lastname :firstname!
 

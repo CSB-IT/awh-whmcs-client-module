@@ -87,6 +87,7 @@ $_LANG['awh_transfer_missing_company'] = "Missing company name";
 $_LANG['awh_transfer_missing_vat'] = "Missing VAT number";
 $_LANG['awh_transfer_locked'] = "Locked domain name";
 $_LANG['awh_transfer_missing_epp'] = "Confirmation-based domain name, missing EPP / Auth code";
+$_LANG['awh_transfer_cancelled'] = "The domain transfer was not completed: it was cancelled at the registrar.";
 $_LANG['awh_contract_ticket_subject'] = "Contract for :domain";
 $_LANG['awh_contract_ticket_message'] = "## Dear :firstname :lastname,
 

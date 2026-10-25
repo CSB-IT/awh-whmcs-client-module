@@ -499,6 +499,15 @@ function awh_TransferSync($params) {
 			];
 		}
 
+		// The upstream WHMCS cancels a failed transfer; without reporting it,
+		// the domain would stay in Pending Transfer here
+		if ( in_array($result['domains'][0]['status'] ?? '', ['Cancelled', 'Fraud'], true) ) {
+			return [
+				'failed' => true,
+				'reason' => awh_clientLang($params, 'awh_transfer_cancelled'),
+			];
+		}
+
 		return [];
 	} catch (\Throwable $e) {
 		logModuleCall('awh', 'TransferSync', [], $e->getMessage(), null, []);

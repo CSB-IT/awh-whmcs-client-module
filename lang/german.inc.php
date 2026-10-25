@@ -87,6 +87,7 @@ $_LANG['awh_transfer_missing_company'] = "Firmenname fehlt";
 $_LANG['awh_transfer_missing_vat'] = "Steuernummer fehlt";
 $_LANG['awh_transfer_locked'] = "Gesperrter Domainname";
 $_LANG['awh_transfer_missing_epp'] = "Domainname mit Bestätigungsverfahren, EPP-/Auth-Code fehlt";
+$_LANG['awh_transfer_cancelled'] = "Die Domainübertragung wurde nicht abgeschlossen: Sie wurde beim Registrar storniert.";
 $_LANG['awh_contract_ticket_subject'] = "Vertrag für :domain";
 $_LANG['awh_contract_ticket_message'] = "## Sehr geehrte/r :firstname :lastname,
 

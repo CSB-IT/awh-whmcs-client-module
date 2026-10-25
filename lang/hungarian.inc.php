@@ -111,4 +111,3 @@ $_LANG['awh_domaincontactidentifiertype'] = "Azonosító típusa";
 $_LANG['awh_domaincontactidentifierexpirationdate'] = "Azonosító lejárata";
 $_LANG['awh_domaincontactidentifiernumber'] = "Azonosító";
 $_LANG['awh_orderForm_domaincontactdisclaimer'] = "A következő mezők kitöltése szükséges .hu domain név regisztrációjához.";
-?>

@@ -935,5 +935,3 @@ function awh_epp($params) {
 		return ['error' => 'An error occurred. Please try again or contact support.'];
 	}
 }
-
-?>

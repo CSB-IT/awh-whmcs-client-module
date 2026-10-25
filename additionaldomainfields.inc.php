@@ -250,6 +250,3 @@ $additionaldomainfields[".sk"][] = array(
 	"Required" => true,
 	"Description"=> $_LANG['awh_agreement_rules']
 );
-
-
-?>

@@ -111,4 +111,3 @@ $_LANG['awh_domaincontactidentifiertype'] = "Identifier type";
 $_LANG['awh_domaincontactidentifierexpirationdate'] = "Identifier expiry date";
 $_LANG['awh_domaincontactidentifiernumber'] = "Identifier";
 $_LANG['awh_orderForm_domaincontactdisclaimer'] = "The following fields are required to register a .hu domain name.";
-?>

@@ -848,9 +848,12 @@ function awh_notifications($params) {
 	try {
 		$result = $api->get('/domains/' . $domainname . '/hureg/notifications');
 
-		$templateVars = $result;
-		$templateVars['domainId'] = $params['domainid'];
-		$templateVars['success'] = !empty($_REQUEST['success']);
+		// Only what the template uses: WHMCS merges these into the page's
+		// Smarty variables, so other API keys could override e.g. $template
+		$templateVars = [
+			'notifications' => (array) ($result['notifications'] ?? []),
+			'domainId' => $params['domainid'],
+		];
 
 		return array(
 			'templatefile' => 'notifications',

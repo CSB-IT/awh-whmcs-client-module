@@ -18,23 +18,6 @@ use WHMCS\Module\Registrar\Awh\HuDomain;
 use WHMCS\Module\Registrar\Awh\HuregStatusCache;
 
 /**
- * Check if a TLD is a Hungarian (.hu) domain variant.
- */
-function awh_isHuTld(string $tld): bool {
-    static $huTlds = [
-        'hu',
-        '2000.hu', 'agrar.hu', 'bolt.hu', 'casino.hu', 'city.hu',
-        'co.hu', 'edu.hu', 'erotica.hu', 'erotika.hu', 'film.hu',
-        'forum.hu', 'games.hu', 'gov.hu', 'hotel.hu', 'info.hu',
-        'ingatlan.hu', 'jogasz.hu', 'konyvelo.hu', 'lakas.hu',
-        'media.hu', 'news.hu', 'org.hu', 'priv.hu', 'reklam.hu',
-        'shop.hu', 'sport.hu', 'suli.hu', 'tm.hu', 'tozsde.hu',
-        'utazas.hu', 'video.hu',
-    ];
-    return in_array($tld, $huTlds, true);
-}
-
-/**
  * Build the full domain name from WHMCS params.
  * Uses 'original' key when available (preserves unmodified SLD).
  */
@@ -134,7 +117,7 @@ function awh_ClientAreaCustomButtonArray($params) {
 
     $menu = [];
 
-	if ( awh_isHuTld($params['tld']) ) {
+	if ( HuDomain::isTld($params['tld']) ) {
 		$menu[App::get_lang("domaingeteppcode")] = 'epp';
     	$menu[Lang::trans('awh_registry_notification')] = 'notifications';
 	}
@@ -147,7 +130,7 @@ function awh_AdminCustomButtonArray($params) {
 
 	$buttons = [];
 
-	if ( !isset($params['tld']) || awh_isHuTld($params['tld']) ) {
+	if ( !isset($params['tld']) || HuDomain::isTld($params['tld']) ) {
 		$buttons['Regenerate .hu contract'] = 'regeneratecontract';
 	}
 
@@ -170,7 +153,7 @@ function awh_contractFile(array $params): ?string {
 }
 
 function awh_regeneratecontract($params) {
-	if ( !awh_isHuTld($params['tld']) ) {
+	if ( !HuDomain::isTld($params['tld']) ) {
 		return ['error' => 'Contracts exist only for .hu domains'];
 	}
 	if ( empty($params['additionalfields']['owernerType']) ) {
@@ -223,7 +206,7 @@ function awh_huStatusHtml(array $result): string {
 }
 
 function awh_AdminDomainsTabFields($params) {
-	if ( !awh_isHuTld($params['tld']) ) {
+	if ( !HuDomain::isTld($params['tld']) ) {
 		return [];
 	}
 
@@ -410,7 +393,7 @@ function awh_placeDomainOrder(ApiClient $api, array $params, string $type, array
 function awh_RegisterDomain($params) {
 	$api = ApiClient::fromParams($params);
 
-	if ( awh_isHuTld($params['tld']) && ($missing = awh_checkHuRegistrant($params)) ) {
+	if ( HuDomain::isTld($params['tld']) && ($missing = awh_checkHuRegistrant($params)) ) {
 		return ['error' => $missing[0]];
 	}
 
@@ -431,7 +414,7 @@ function awh_TransferDomain($params) {
 	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
 
-	if ( awh_isHuTld($params['tld']) ) {
+	if ( HuDomain::isTld($params['tld']) ) {
 
 		if ( $missing = awh_checkHuRegistrant($params) ) {
 			sendMessage("Domain Transfer Failed", $params['domainid'], array("domain_transfer_failure_reason" => awh_clientLang($params, $missing[1])));

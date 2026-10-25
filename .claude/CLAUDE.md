@@ -32,8 +32,9 @@ are all `awh`.
   2026-04-01); both were removed.
 - The module talks to the AWH REST API v2. Domain details come from the
   generalized `/domains/{domain}/info` endpoint.
-- `awh_isHuTld()` lists `hu` plus the 31 second-level .hu zones; .hu domains
-  have their own flows (contract PDF, EPP code, registry notifications).
+- `HuDomain::isTld()` (and `HuDomain::isDomain()` for full names) lists
+  `hu` plus the 31 second-level .hu zones; .hu domains have their own flows
+  (contract PDF, EPP code, registry notifications).
 - `awh_RegisterDomain` and `awh_TransferDomain` return a success status array,
   not an empty array.
 - Older commit messages are in Hungarian, newer ones in English; write new

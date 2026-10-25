@@ -16,14 +16,6 @@ use WHMCS\Utility\Status;
 const CONTACT_EXT_TYPES = ['LEGAL_PERSON', 'NATURAL_PERSON', 'UNKNOWN'];
 const CONTACT_EXT_IDENTIFIER_TYPES = ['ID_CARD', 'PASSPORT_NUMBER', 'DRIVING_LICENSE', 'BIRTHDAY', 'RESIDENCE_PERMIT', 'TAX_IDENTIFIER', 'COMPANY_NUMBER', 'OTHER', 'UNKNOWN'];
 
-/**
- * Check if a full domain name is under .hu (including its second-level zones).
- */
-function awh_hookIsHuDomain(string $domain): bool {
-    $tld = substr($domain, strpos($domain, '.') + 1);
-    return $tld === 'hu' || str_ends_with($tld, '.hu');
-}
-
 add_hook('ClientAreaFooterOutput', 1, function ($vars) {
 
     if ( $vars['clientareaaction'] == "domaincontacts" && $vars['filename'] == "clientarea" && $vars['templatefile'] == "clientareadomaincontactinfo" ) {
@@ -31,7 +23,7 @@ add_hook('ClientAreaFooterOutput', 1, function ($vars) {
         $whmcsDomain = Capsule::table('tbldomains')->find($vars['domainid']);
 
         // The extended contact fields only exist for .hu domains
-        if ($whmcsDomain->registrar == 'awh' && awh_hookIsHuDomain($whmcsDomain->domain)) {
+        if ($whmcsDomain->registrar == 'awh' && HuDomain::isDomain($whmcsDomain->domain)) {
             $registrar = new Registrar;
             $registrar->load('awh');
 
@@ -68,7 +60,7 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
             if ($whmcsDomain->registrar === 'awh') {
 
                 // Only check hureg status for .hu domains
-                if (!awh_hookIsHuDomain($whmcsDomain->domain)) {
+                if (!HuDomain::isDomain($whmcsDomain->domain)) {
                     continue;
                 }
 
@@ -112,7 +104,7 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
 add_hook('ClientAreaDomainDetailsOutput', 99, function ($vars) {
 
     $whmcsDomain = $vars['domain'];
-    if ($whmcsDomain->registrar == 'awh' && awh_hookIsHuDomain($whmcsDomain->domain)) {
+    if ($whmcsDomain->registrar == 'awh' && HuDomain::isDomain($whmcsDomain->domain)) {
 
         try {
             $registrar = new Registrar;

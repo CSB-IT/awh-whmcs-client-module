@@ -606,7 +606,9 @@ function awh_SaveContactDetails($params) {
 	$api = ApiClient::fromParams($params);
 
 	try {
-		$xml = new SimpleXMLElement("<contactdetails/>");
+		// With the encoding declared, asXML() keeps accented letters as UTF-8
+		// instead of writing them as character references
+		$xml = new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?><contactdetails/>');
 
 		foreach ($params['original']['contactdetails'] as $contactType => $details) {
 			$contact = $xml->addChild(str_replace(" ", "_", $contactType));
@@ -615,7 +617,7 @@ function awh_SaveContactDetails($params) {
 			}
 		}
 
-		$base64xml = base64_encode(html_entity_decode($xml->asXML(), ENT_NOQUOTES, 'UTF-8'));
+		$base64xml = base64_encode($xml->asXML());
 		$api->put('/domains/' . $domain . '/whois', ['contacts_xml' => $base64xml]);
 		HuregStatusCache::forget($domain);
 

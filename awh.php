@@ -320,8 +320,25 @@ function awh_checkHuRegistrant(array $params): ?array {
  * @throws \Exception on HTTP or API error
  */
 function awh_saveRegistrantContact(ApiClient $api, array $params): int {
-	// Check if contact already exists
-	$contactData = $api->get('/contacts', ['email' => $params['email']]);
+	// Reuse a contact only when it is the same holder. Matching on the email
+	// alone would rewrite the holder of other domains whose registrants share
+	// an email address (e.g. a reseller's own), as their orders point to the
+	// same contact. The API ignores an empty filter, so the company is
+	// compared here as well.
+	$contactData = $api->get('/contacts', [
+		'email' => $params['email'],
+		'firstname' => $params['firstname'],
+		'lastname' => $params['lastname'],
+		'companyname' => $params['companyname'],
+	]);
+
+	$existingId = null;
+	foreach ($contactData['contacts']['contact'] ?? [] as $contact) {
+		if ( (string) ($contact['companyname'] ?? '') === (string) $params['companyname'] ) {
+			$existingId = $contact['id'];
+			break;
+		}
+	}
 
 	$contactFields = [
 		'firstname' => $params['firstname'],
@@ -339,8 +356,8 @@ function awh_saveRegistrantContact(ApiClient $api, array $params): int {
 	// WHMCS stores phone numbers in international format (+36.301234567)
 	$contactFields['phonenumber'] = preg_replace('/(?!^\+)[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
 
-	if ($contactData['totalresults'] == 1) {
-		$existingId = $contactData['contacts']['contact'][0]['id'];
+	if ($existingId) {
+		// Same holder: keep the address and phone number up to date
 		$contactResult = $api->patch('/contacts/' . $existingId, $contactFields);
 	} else {
 		$contactResult = $api->post('/contacts', $contactFields);

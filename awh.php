@@ -259,7 +259,7 @@ function awh_SaveNameservers($params) {
 			$nsData['ns5'] = $params['ns5'];
 		}
 
-		$api->put('/domains/' . $domain . '/nameservers', $nsData);
+		$api->put('/domains/' . rawurlencode($domain) . '/nameservers', $nsData);
 
 		return [];
 	} catch (\Throwable $e) {
@@ -273,7 +273,7 @@ function awh_GetNameservers($params) {
 	$api = ApiClient::fromParams($params);
 
 	try {
-		$result = $api->get('/domains/' . $domain . '/nameservers');
+		$result = $api->get('/domains/' . rawurlencode($domain) . '/nameservers');
 
 		return [
 			'ns1' => $result['ns1'] ?? '',
@@ -422,7 +422,7 @@ function awh_TransferDomain($params) {
 		}
 
 		try {
-			$result = $api->get('/domains/' . $domain . '/hureg/check');
+			$result = $api->get('/domains/' . rawurlencode($domain) . '/hureg/check');
 
 			$domain_deprecated = HuDomain::flag($result, ['getDomainExtIsDeprecated']);
 			$domain_transferlock = HuDomain::flag($result, ['getDomainExtIsTransferLocked']);
@@ -557,7 +557,7 @@ function awh_GetContactDetails($params) {
 	$api = ApiClient::fromParams($params);
 
 	try {
-		$result = $api->get('/domains/' . $domain . '/whois');
+		$result = $api->get('/domains/' . rawurlencode($domain) . '/whois');
 
 		$contacts = [];
 		foreach ( $result as $contactType => $contactData ) {
@@ -591,7 +591,7 @@ function awh_SaveContactDetails($params) {
 		}
 
 		$base64xml = base64_encode($xml->asXML());
-		$api->put('/domains/' . $domain . '/whois', ['contacts_xml' => $base64xml]);
+		$api->put('/domains/' . rawurlencode($domain) . '/whois', ['contacts_xml' => $base64xml]);
 		HuregStatusCache::forget($domain);
 
 		return [];
@@ -775,7 +775,7 @@ function awh_GetEPPCode($params){
 	$api = ApiClient::fromParams($params);
 
 	try {
-		$result = $api->post('/domains/' . $domain . '/epp');
+		$result = $api->post('/domains/' . rawurlencode($domain) . '/epp');
 
 		if ( ($result['eppcode'] ?? '') === '' ) {
 			return ['success' => 'success'];
@@ -793,7 +793,7 @@ function awh_GetDomainInformation(array $params) {
 	$api = ApiClient::fromParams($params);
 
 	try {
-		$result = $api->get('/domains/' . $domainname . '/info');
+		$result = $api->get('/domains/' . rawurlencode($domainname) . '/info');
 
 		return (new Domain)
 			->setDomain($domainname)
@@ -829,7 +829,7 @@ function awh_notifications($params) {
 	$moduleUrl = 'clientarea.php?action=domaindetails&id=' . $params['domainid'] . '&modop=custom&a=notifications' . generate_token('link');
 
 	try {
-		$result = $api->get('/domains/' . $domainname . '/hureg/notifications');
+		$result = $api->get('/domains/' . rawurlencode($domainname) . '/hureg/notifications');
 
 		// Only what the template uses: WHMCS merges these into the page's
 		// Smarty variables, so other API keys could override e.g. $template
@@ -915,7 +915,7 @@ function awh_epp($params) {
 				break;
 			case 'cancel':
 
-				$api->post('/domains/' . $domainname . '/hureg/cancel-epp');
+				$api->post('/domains/' . rawurlencode($domainname) . '/hureg/cancel-epp');
 				HuregStatusCache::forget($domainname);
 
 				App::fqRedirect($moduleUrl . "&cancel_success=1");

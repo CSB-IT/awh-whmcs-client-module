@@ -56,7 +56,7 @@ class HuregStatusCache
      */
     public static function refresh(ApiClient $api, string $domain, int $ttl): array
     {
-        $status = $api->get('/domains/' . $domain . '/hureg/full-info');
+        $status = $api->get('/domains/' . rawurlencode($domain) . '/hureg/full-info');
 
         if ($ttl > 0) {
             \WHMCS\TransientData::getInstance()->store(self::key($domain), json_encode($status), $ttl);

@@ -51,16 +51,23 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
     $api = null;
     $cacheTtl = 0;
 
+    // The awh domains of the page in one query, keyed by ID
+    $awhDomains = Capsule::table('tbldomains')
+        ->whereIn('id', array_column($vars['domains'], 'id'))
+        ->where('registrar', 'awh')
+        ->pluck('domain', 'id')
+        ->all();
+
     foreach ($vars['domains'] as $index => $domain) {
 
         if (in_array($domain['status'], [Status::ACTIVE, Status::PENDING_REGISTRATION, Status::PENDING_TRANSFER])) {
 
-            $whmcsDomain = Capsule::table('tbldomains')->find($domain['id']);
+            $domainName = $awhDomains[$domain['id']] ?? null;
 
-            if ($whmcsDomain->registrar === 'awh') {
+            if ($domainName !== null) {
 
                 // Only check hureg status for .hu domains
-                if (!HuDomain::isDomain($whmcsDomain->domain)) {
+                if (!HuDomain::isDomain($domainName)) {
                     continue;
                 }
 
@@ -74,7 +81,7 @@ add_hook('ClientAreaPageDomains', 1, function ($vars) {
                         $cacheTtl = HuregStatusCache::ttlFromSettings($settings);
                     }
 
-                    $result = HuregStatusCache::get($api, $whmcsDomain->domain, $cacheTtl);
+                    $result = HuregStatusCache::get($api, $domainName, $cacheTtl);
 
                     if ( HuDomain::flag($result, ['getDomainExtIsRequestedIncomplete', 'getDomainExtIsPendingTransferIncomplete']) ) {
                         $vars['domains'][$index]['statusClass'] .= ' incomplete';

@@ -84,6 +84,7 @@ For `.hu` domains (`.hu` and its 31 second-level zones such as `.co.hu`):
 | Folder for generated .hu contracts | Absolute path of a folder the web server can write to. Generated contract PDFs are stored here as `<domain>.pdf`. Keep it outside the public web root. |
 | Support department ID for .hu contracts | ID of the support department in which the ticket carrying the contract is opened. Defaults to `1`. |
 | Email template for .hu contracts | Name of the email template sent to the client together with the contract ticket. Defaults to `.hu doksi`. |
+| Email template for conditionally registered .hu domains | Name of the email template sent to the client when a `.hu` registration turns Active. Defaults to `HUREG - Feltételesen bejegyzett állapot`. |
 | Cache lifetime of the .hu status (minutes) | How long the client area reuses the `.hu` registry status of a domain before asking the API again. Defaults to `480` (8 hours); `0` turns the cache off. |
 | Test Mode | When ticked, the module talks to the test API (`api-dev.awh.hu`) instead of the live one (`api.awh.hu`). |
 
@@ -101,6 +102,28 @@ installation:
   client's language.
 - The contract carries your own branding: it prints `assets/img/logo.png`
   from your WHMCS root, if that file exists.
+
+### Conditional registration email
+
+When the domain sync turns a `.hu` domain from Pending Registration to Active,
+the module sends the client the email template named in the settings
+(`HUREG - Feltételesen bejegyzett állapot` by default). The domain is then
+conditionally registered for 8 days, but already works. No email is sent if
+WHMCS has no **Domain** template with that name, or if the domain sync is set
+to only notify about changes. The template needs no custom merge fields, for
+example:
+
+```
+Kedves {$client_first_name},
+
+Ezúton értesítünk, hogy a korábban megrendelt {$domain_name} domain név "Feltételes használatba adás" állapotba került.
+
+Ezen állapotban a domain név 8 napig fog maradni, majd ezután kerül végleges állapotban. Azonban ettől függetlenül a domain név technikailag már használható!
+
+Köszönjük, hogy minket választottál!
+
+{$signature}
+```
 
 ## .hu status cache
 

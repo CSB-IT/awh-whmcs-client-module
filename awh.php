@@ -9,6 +9,7 @@ use WHMCS\Domain\Registrar\Domain;
 use WHMCS\Domain\TopLevel\ImportItem;
 use WHMCS\Results\ResultsList;
 use WHMCS\Carbon;
+use WHMCS\Database\Capsule;
 
 require_once __DIR__ . '/lib/ApiClient.php';
 require_once __DIR__ . '/lib/HuregStatusCache.php';
@@ -96,6 +97,13 @@ function awh_getConfigArray() {
             'Size' => '60',
             'Default' => '.hu doksi',
             'Description' => 'Name of the Domain email template sent with the contract ticket',
+        ],
+        'conditionalEmailTemplate' => [
+            'FriendlyName' => 'Email template for conditionally registered .hu domains',
+            'Type' => 'text',
+            'Size' => '60',
+            'Default' => 'HUREG - Feltételesen bejegyzett állapot',
+            'Description' => 'Name of the Domain email template sent when a .hu registration turns Active; not sent if no such template exists',
         ],
         'huStatusCacheMinutes' => [
             'FriendlyName' => 'Cache lifetime of the .hu status (minutes)',
@@ -523,6 +531,7 @@ function awh_Sync($params) {
 				case 'Active':
 					$returndata['active'] = true;
 					$returndata['expirydate'] = $result['domains'][0]['expirydate'];
+					awh_notifyConditionalRegistration($params);
 					break;
 			}
 
@@ -533,6 +542,54 @@ function awh_Sync($params) {
 	} catch (\Throwable $e) {
 		logModuleCall('awh', 'Sync', [], $e->getMessage(), null, []);
 		return ['error' => 'An error occurred. Please try again or contact support.'];
+	}
+}
+
+/**
+ * Email the client when a .hu registration turns Active: the domain is then
+ * conditionally registered ("feltételes használatba adás") for 8 days.
+ *
+ * Called by awh_Sync when the API reports the domain Active. Both the built-in
+ * Domain Status Synchronisation and hooks/cron.php change the status only
+ * after Sync returned, so a domain still in Pending Registration here is about
+ * to turn Active, and the email goes out once.
+ */
+function awh_notifyConditionalRegistration(array $params): void {
+	try {
+		if ( !HuDomain::isTld($params['tld']) || empty($params['domainid']) ) {
+			return;
+		}
+
+		// With "notify only" WHMCS never changes the status, so every sync
+		// would send the email again
+		if ( \WHMCS\Config\Setting::getValue('DomainSyncNotifyOnly') ) {
+			return;
+		}
+
+		$status = Capsule::table('tbldomains')->where('id', $params['domainid'])->value('status');
+		if ( $status !== 'Pending Registration' ) {
+			return;
+		}
+
+		$template = trim($params['conditionalEmailTemplate'] ?? '') ?: 'HUREG - Feltételesen bejegyzett állapot';
+		$templateExists = Capsule::table('tblemailtemplates')
+			->where('type', 'domain')
+			->where('name', $template)
+			->where('language', '')
+			->exists();
+		if ( !$templateExists ) {
+			return;
+		}
+
+		$result = localAPI('SendEmail', [
+			'id' => $params['domainid'],
+			'messagename' => $template,
+		]);
+		if ( ($result['result'] ?? '') !== 'success' ) {
+			logActivity('awh: Failed to send "' . $template . '" for ' . awh_getDomainName($params) . ': ' . ($result['message'] ?? 'unknown error'));
+		}
+	} catch (\Throwable $e) {
+		logActivity('awh: Failed to send the conditional registration email for ' . awh_getDomainName($params) . ': ' . $e->getMessage());
 	}
 }
 

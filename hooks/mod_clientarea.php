@@ -1,5 +1,8 @@
 <?php
 
+if (!defined("WHMCS"))
+    die("This file cannot be accessed directly");
+
 require_once __DIR__ . '/../lib/ApiClient.php';
 require_once __DIR__ . '/../lib/HuregStatusCache.php';
 require_once __DIR__ . '/../lib/HuDomain.php';

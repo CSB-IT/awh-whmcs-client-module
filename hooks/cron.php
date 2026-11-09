@@ -1,5 +1,8 @@
 <?php
 
+if (!defined("WHMCS"))
+    die("This file cannot be accessed directly");
+
 use WHMCS\Config\Setting;
 use WHMCS\Database\Capsule;
 use WHMCS\Domain\Domain;

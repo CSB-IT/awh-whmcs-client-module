@@ -42,9 +42,10 @@ are all `awh`.
 
 ## GitLab project
 
-- Project: `csbitbt/awh-whmcs-client-module` on gitlab.com (id `64644336`),
-  in the top-level group `csbitbt`. It was moved from `charlie_hun/...`; the
-  old path only works as a redirect.
+- Project: `csbitbt/whmcs/awh-whmcs-client-module` on gitlab.com (id
+  `64644336`), in the subgroup `csbitbt/whmcs` (id `146515948`). It was moved
+  from `charlie_hun/...` and then from `csbitbt/awh-whmcs-client-module`; the
+  old paths only work as redirects.
 - Only `main` exists. Releases are tags named by date (`YYYY-MM-DD`), and the
   annotated tag message becomes the release notes.
 - `glab` is logged in as the project owner and is the way to inspect or change
@@ -57,7 +58,7 @@ package are public. This is done with per-feature access levels:
 
 | Setting | Value |
 | --- | --- |
-| Group `csbitbt` | Public (a project cannot be more visible than its group) |
+| Groups `csbitbt` and `csbitbt/whmcs` | Public (a project cannot be more visible than its groups) |
 | Project visibility | Public |
 | Repository, merge requests, CI/CD | Only project members |
 | Releases | Everyone with access |
@@ -89,8 +90,8 @@ Runs on tag pipelines only (besides the SAST template in the `test` stage):
 
 Public download URLs:
 
-- Per release: `https://gitlab.com/csbitbt/awh-whmcs-client-module/-/releases/<tag>/downloads/awh-whmcs-module.zip`
-- Newest: `https://gitlab.com/csbitbt/awh-whmcs-client-module/-/releases/permalink/latest/downloads/awh-whmcs-module.zip`
+- Per release: `https://gitlab.com/csbitbt/whmcs/awh-whmcs-client-module/-/releases/<tag>/downloads/awh-whmcs-module.zip`
+- Newest: `https://gitlab.com/csbitbt/whmcs/awh-whmcs-client-module/-/releases/permalink/latest/downloads/awh-whmcs-module.zip`
 
 Rules for the package:
 

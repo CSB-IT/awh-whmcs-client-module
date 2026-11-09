@@ -640,11 +640,34 @@ function awh_SaveContactDetails($params) {
 		// instead of writing them as character references
 		$xml = new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?><contactdetails/>');
 
+		// The contact types and field names come from the posted form, and
+		// addChild() writes element names as they are, so a crafted name
+		// could break the XML. Real ones are words with spaces.
+		$elementName = function ($name): ?string {
+			$name = str_replace(" ", "_", (string) $name);
+			return preg_match('/^[A-Za-z_][A-Za-z0-9_.-]*$/', $name) ? $name : null;
+		};
+		$skipped = [];
+
 		foreach ($params['original']['contactdetails'] as $contactType => $details) {
-			$contact = $xml->addChild(str_replace(" ", "_", $contactType));
-			foreach ($details as $key => $value) {
-				$contact->addChild(str_replace(" ", "_", $key), htmlspecialchars($value, ENT_XML1, 'UTF-8'));
+			$typeName = $elementName($contactType);
+			if ( $typeName === null || !is_array($details) ) {
+				$skipped[] = (string) $contactType;
+				continue;
 			}
+			$contact = $xml->addChild($typeName);
+			foreach ($details as $key => $value) {
+				$keyName = $elementName($key);
+				if ( $keyName === null ) {
+					$skipped[] = $contactType . '/' . $key;
+					continue;
+				}
+				$contact->addChild($keyName, htmlspecialchars($value, ENT_XML1, 'UTF-8'));
+			}
+		}
+
+		if ( $skipped ) {
+			logModuleCall('awh', 'SaveContactDetails', ['skipped' => $skipped], 'Skipped contact fields with invalid names', null, []);
 		}
 
 		$base64xml = base64_encode($xml->asXML());

@@ -321,6 +321,25 @@ function awh_checkHuRegistrant(array $params): ?array {
 }
 
 /**
+ * The registrant's phone number in the +CC.NUMBER form WHMCS stores.
+ */
+function awh_whmcsPhoneNumber(array $params): string {
+	$formatted = preg_replace('/[^0-9+.]/', '', (string) ($params['phonenumberformatted'] ?? ''));
+	if ( preg_match('/^\+\d+\.\d+$/', $formatted) ) {
+		return $formatted;
+	}
+
+	$cc = preg_replace('/[^0-9]/', '', (string) ($params['phonecc'] ?? ''));
+	$number = preg_replace('/[^0-9]/', '', (string) ($params['phonenumber'] ?? ''));
+	if ( $cc !== '' && $number !== '' ) {
+		// Like WHMCS: drop the leading zeros, except for Italy
+		return '+' . $cc . '.' . ($cc === '39' ? $number : ltrim($number, '0'));
+	}
+
+	return (string) ($params['phonenumber'] ?? '');
+}
+
+/**
  * Create or update the registrant contact at the API.
  *
  * @return int The contact ID for the order
@@ -360,8 +379,10 @@ function awh_saveRegistrantContact(ApiClient $api, array $params): int {
 		'companyname' => $params['companyname'],
 	];
 
-	// WHMCS stores phone numbers in international format (+36.301234567)
-	$contactFields['phonenumber'] = preg_replace('/(?!^\+)[^0-9]/', '', $params['phonenumberformatted'] ?? $params['phonenumber']);
+	// WHMCS stores phone numbers as +CC.NUMBER and splits them at the dot.
+	// Without the dot it takes the whole value for a national number and
+	// puts the calling code in front again (+36.36204987140).
+	$contactFields['phonenumber'] = awh_whmcsPhoneNumber($params);
 
 	if ($existingId) {
 		// Same holder: keep the address and phone number up to date

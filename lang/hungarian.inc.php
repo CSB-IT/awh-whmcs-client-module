@@ -20,7 +20,7 @@ $_LANG['awh_admincontact_declaration'] = "A domain Igénylővel (Tulajdonossal) 
 
 $_LANG['awh_legaltype'] = "Tulajdonos típusa";
 $_LANG['awh_legaltype_dropdown']['Individual'] = "Magánszemély";
-$_LANG['awh_legaltype_dropdown']['Sole Trader'] = "Egyéni vállakozó";
+$_LANG['awh_legaltype_dropdown']['Sole Trader'] = "Egyéni vállalkozó";
 $_LANG['awh_legaltype_dropdown']['Company'] = "Cég vagy jogi személy";
 $_LANG['awh_iszt_terms'] = "Domainregisztrációs Szabályzat";
 $_LANG['awh_iszt_terms_desc1'] = "Nyilatkozom, hogy ezen domain igénylés kapcsán én vagyok az igénylő vagy jogosult vagyok az igénylő képviseletében eljárni. Szavatolom, hogy domain igénylésemben az adatokat a valóságnak megfelelően adtam meg, és tudomásul veszem, hogy amennyiben a megadott adatok nem valósak vagy az adatok megváltozását nem jelentem be, az a domain név visszavonását eredményezi.

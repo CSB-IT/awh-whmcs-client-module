@@ -85,6 +85,7 @@ $_LANG['awh_epp_cancelled'] = "Az EPP kód visszavonása megtörtént.";
 $_LANG['awh_transfer_missing_idnumber'] = "Hiányzó személyi igazolvány szám.";
 $_LANG['awh_transfer_missing_company'] = "Hiányzó cégnév";
 $_LANG['awh_transfer_missing_vat'] = "Hiányzó adószám";
+$_LANG['awh_transfer_missing_legaltype'] = "Hiányzik a tulajdonos típusa (magánszemély, egyéni vállalkozó vagy cég/jogi személy)";
 $_LANG['awh_transfer_locked'] = "Zárolt domain név";
 $_LANG['awh_transfer_missing_epp'] = "Faktoros domain név, hiányzó EPP / Auth kód";
 $_LANG['awh_transfer_cancelled'] = "A regisztrátorváltás nem fejeződött be: a regisztrátornál törölték.";

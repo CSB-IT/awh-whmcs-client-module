@@ -85,6 +85,7 @@ $_LANG['awh_epp_cancelled'] = "Der EPP-Code wurde widerrufen.";
 $_LANG['awh_transfer_missing_idnumber'] = "Ausweisnummer fehlt.";
 $_LANG['awh_transfer_missing_company'] = "Firmenname fehlt";
 $_LANG['awh_transfer_missing_vat'] = "Steuernummer fehlt";
+$_LANG['awh_transfer_missing_legaltype'] = "Rechtstyp des Inhabers fehlt (Einzelperson, Einzelunternehmer oder Unternehmen)";
 $_LANG['awh_transfer_locked'] = "Gesperrter Domainname";
 $_LANG['awh_transfer_missing_epp'] = "Domainname mit Bestätigungsverfahren, EPP-/Auth-Code fehlt";
 $_LANG['awh_transfer_cancelled'] = "Die Domainübertragung wurde nicht abgeschlossen: Sie wurde beim Registrar storniert.";

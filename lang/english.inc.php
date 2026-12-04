@@ -85,6 +85,7 @@ $_LANG['awh_epp_cancelled'] = "The EPP code has been cancelled.";
 $_LANG['awh_transfer_missing_idnumber'] = "Missing ID card number.";
 $_LANG['awh_transfer_missing_company'] = "Missing company name";
 $_LANG['awh_transfer_missing_vat'] = "Missing VAT number";
+$_LANG['awh_transfer_missing_legaltype'] = "Missing legal type of the registrant (individual, sole trader or company)";
 $_LANG['awh_transfer_locked'] = "Locked domain name";
 $_LANG['awh_transfer_missing_epp'] = "Confirmation-based domain name, missing EPP / Auth code";
 $_LANG['awh_transfer_cancelled'] = "The domain transfer was not completed: it was cancelled at the registrar.";

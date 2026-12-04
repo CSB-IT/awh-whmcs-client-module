@@ -147,9 +147,6 @@ function awh_AdminCustomButtonArray($params) {
 }
 
 /**
- * Admin button: generate the .hu contract again and send it to the client.
- */
-/**
  * Path of the contract PDF of a domain, or null when no folder is set.
  */
 function awh_contractFile(array $params): ?string {
@@ -160,12 +157,71 @@ function awh_contractFile(array $params): ?string {
 	return $contractDir . '/' . awh_getDomainName($params) . '.pdf';
 }
 
+/**
+ * Add the registrant and the additional domain fields to the parameters of a
+ * custom button call.
+ *
+ * WHMCS passes them to RegisterDomain and TransferDomain, but not to the
+ * functions of custom buttons, so they are loaded the same way: the fields
+ * from tbldomainsadditionalfields, the registrant from the contact of the
+ * domain's order or, without one, from the client. Values WHMCS did pass are
+ * kept.
+ */
+function awh_withRegistrantParams(array $params): array {
+	$domainId = (int) ($params['domainid'] ?? 0);
+	if ( $domainId <= 0 ) {
+		return $params;
+	}
+
+	if ( empty($params['additionalfields']) ) {
+		$params['additionalfields'] = [];
+		foreach (Capsule::table('tbldomainsadditionalfields')->where('domainid', $domainId)->get(['name', 'value']) as $field) {
+			$params['additionalfields'][$field->name] = $field->value;
+		}
+	}
+
+	if ( empty($params['email']) ) {
+		$domain = Capsule::table('tbldomains')->where('id', $domainId)->first(['userid', 'orderid']);
+		// getClientsDetails() falls back to the logged-in client for an empty user ID
+		if ( !$domain || (int) $domain->userid <= 0 ) {
+			return $params;
+		}
+
+		if ( !function_exists('getClientsDetails') ) {
+			require_once ROOTDIR . '/includes/clientfunctions.php';
+		}
+		$contactId = (int) Capsule::table('tblorders')->where('id', $domain->orderid)->value('contactid');
+		$details = getClientsDetails((int) $domain->userid, $contactId);
+
+		if ( is_array($details) && $details ) {
+			$original = (array) ($params['original'] ?? []);
+			foreach ($details as $key => $value) {
+				if ( !isset($params[$key]) || $params[$key] === '' ) {
+					$params[$key] = $value;
+				}
+				if ( !isset($original[$key]) || $original[$key] === '' ) {
+					$original[$key] = $value;
+				}
+			}
+			$params['original'] = $original;
+		}
+	}
+
+	return $params;
+}
+
+/**
+ * Admin button: generate the .hu contract again and send it to the client.
+ */
 function awh_regeneratecontract($params) {
 	if ( !HuDomain::isTld($params['tld']) ) {
 		return ['error' => 'Contracts exist only for .hu domains'];
 	}
-	if ( empty($params['additionalfields']['owernerType']) ) {
-		return ['error' => 'The legal type of the registrant is not set in the additional domain fields'];
+
+	$params = awh_withRegistrantParams($params);
+
+	if ( $missing = awh_checkHuRegistrant($params) ) {
+		return ['error' => $missing[0]];
 	}
 
 	try {
@@ -297,7 +353,8 @@ function awh_GetNameservers($params) {
 }
 
 /**
- * Check the registrant data a .hu domain requires.
+ * Check the registrant data a .hu domain requires: a valid legal type
+ * (Individual, Sole Trader or Company) and the data that type needs.
  *
  * @return array|null [error for the admin, language key of the reason for the
  *                    client], or null when nothing is missing
@@ -315,6 +372,8 @@ function awh_checkHuRegistrant(array $params): ?array {
 		} elseif ( empty($params['additionalfields']['VATNumber']) ) {
 			return ["Missing VAT number", 'awh_transfer_missing_vat'];
 		}
+	} else {
+		return ['The legal type of the registrant is not set in the additional domain fields', 'awh_transfer_missing_legaltype'];
 	}
 
 	return null;

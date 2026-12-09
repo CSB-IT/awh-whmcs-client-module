@@ -48,7 +48,7 @@ For `.hu` domains (`.hu` and its 31 second-level zones such as `.co.hu`):
 ## Installation
 
 1. Download the latest release:
-   <https://gitlab.com/csbitbt/whmcs/awh-whmcs-client-module/-/releases/permalink/latest/downloads/awh-whmcs-module.zip>
+   <https://github.com/CSB-IT/awh-whmcs-client-module/releases/latest/download/awh-whmcs-module.zip>
 2. Unpack it into `modules/registrars/` in your WHMCS root. The zip contains a
    single `awh` folder, so the module ends up in `modules/registrars/awh/`.
 3. Load the extra domain fields by adding this line to
@@ -179,3 +179,11 @@ Every API request and response is recorded in the WHMCS module log
 (**System Logs → Module Log**, enable debug logging first) under the module
 name `awh`. The API token is masked in the log. Errors raised by the client
 area hooks are written to the WHMCS activity log with the prefix `awh hook:`.
+
+## Contributing
+
+Changes are welcome as pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE), © CSB IT Bt.

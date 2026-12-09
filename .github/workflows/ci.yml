@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    # Releases are tags named by date, e.g. 2026-12-09.
+    tags: ['[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check PHP syntax
+        run: |
+          php --version
+          git ls-files -z -- '*.php' | xargs -0 -n1 php -l
+
+  # Build the module zip (it unpacks to awh/) and publish it as a release
+  # whose notes are the annotated tag's message.
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: lint
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      PACKAGE_FILE: awh-whmcs-module.zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # actions/checkout does not keep the tag annotation, so fetch the tag
+      # object again. The message goes through a file and is never inlined
+      # into a script, so quotes or backticks in it cannot break the job.
+      - name: Read the release notes from the tag message
+        run: |
+          git fetch --no-tags --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+refs/tags/$TAG:refs/tags/$TAG"
+          if [ "$(git cat-file -t "refs/tags/$TAG")" = tag ]; then
+            git tag -l --format='%(contents)' "$TAG" > release-notes.md
+          else
+            echo "::warning::$TAG is a lightweight tag, the release gets no notes."
+            : > release-notes.md
+          fi
+          cat release-notes.md
+
+      # Repo-only files (.claude/, .git*, .DS_Store) are kept out of the zip.
+      - name: Build the module zip
+        run: |
+          git archive --format=zip --prefix=awh/ -o "$PACKAGE_FILE" "$TAG" -- . \
+            ':(exclude).claude' \
+            ':(exclude,glob)**/.git*' \
+            ':(exclude,glob)**/.git*/**' \
+            ':(exclude,glob)**/.DS_Store'
+          if unzip -Z1 "$PACKAGE_FILE" | grep -E '(^|/)(\.claude|\.git[^/]*|\.DS_Store)(/|$)'; then
+            echo "::error::The zip contains repo-only files (listed above)."
+            exit 1
+          fi
+          unzip -Z1 "$PACKAGE_FILE"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$TAG" "$PACKAGE_FILE" --verify-tag --title "$TAG" --notes-file release-notes.md

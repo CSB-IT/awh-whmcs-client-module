@@ -23,6 +23,8 @@ are all `awh`.
 | `epp.tpl`, `notifications.tpl`, `templates/` | Client-area pages for the custom buttons (EPP code, registry notifications, domain contacts). |
 | `assets/` | JS/CSS for the client-area pages. |
 | `lang/` | `english`, `german`, `hungarian` strings; keep all three in sync. |
+| `README.md`, `CONTRIBUTING.md`, `LICENSE` | User documentation (shipped in the zip), contribution guide, MIT license. |
+| `.github/` | CI and release workflow, Dependabot config. Not shipped. |
 
 ## Things to know when changing code
 
@@ -40,78 +42,67 @@ are all `awh`.
 - Older commit messages are in Hungarian, newer ones in English; write new
   ones in English.
 
-## GitLab project
+## GitHub repository
 
-- Project: `csbitbt/whmcs/awh-whmcs-client-module` on gitlab.com (id
-  `64644336`), in the subgroup `csbitbt/whmcs` (id `146515948`). It was moved
-  from `charlie_hun/...` and then from `csbitbt/awh-whmcs-client-module`; the
-  old paths only work as redirects.
+- Repository: `CSB-IT/awh-whmcs-client-module` on github.com, **public**,
+  [MIT](../LICENSE) licensed (copyright CSB IT Bt.). `CONTRIBUTING.md` asks
+  people who change the module to send the change back as a pull request.
+- It lived on GitLab (`csbitbt/whmcs/awh-whmcs-client-module`) until
+  2026-12-09; that project was deleted after the move. During the move the
+  history was rewritten so that every commit and tag carries
+  `charlie <info@awh.hu>`; the SHAs differ from the GitLab ones.
+- Everything is public: code, history, commit and tag messages. Commit with
+  `info@awh.hu` (set as the local `user.email` of the clone), never with a
+  personal address, and keep internal details out of commits and release
+  notes.
 - Only `main` exists. Releases are tags named by date (`YYYY-MM-DD`), and the
   annotated tag message becomes the release notes.
-- `glab` is logged in as the project owner and is the way to inspect or change
-  project settings.
+- `gh` is logged in as an admin of the `CSB-IT` organization and is the way to
+  inspect or change repository settings.
 
-### Visibility: private source, public releases
+## CI and release pipeline (`.github/workflows/ci.yml`)
 
-The source must stay private while releases, release notes and the release
-package are public. This is done with per-feature access levels:
-
-| Setting | Value |
-| --- | --- |
-| Groups `csbitbt` and `csbitbt/whmcs` | Public (a project cannot be more visible than its groups) |
-| Project visibility | Public |
-| Repository, merge requests, CI/CD | Only project members |
-| Releases | Everyone with access |
-| Package registry | Enabled, public download |
-| Issues, wiki, snippets, pages, container registry | Disabled |
-
-Consequences:
-
-- GitLab's auto-generated "Source code" archives are hidden from non-members,
-  so a release is only downloadable through an explicit asset link.
-- Anything written into a tag message is published. Don't put internal
-  details in release notes.
-- Don't loosen the repository, merge request or CI/CD access levels, and
-  don't link release assets to job artifacts (pipelines are private, the link
-  would be dead for the public).
-
-To verify, request the API without a token: `/projects/64644336/releases`
-should return 200, `/projects/64644336/repository/tree` and `/pipelines` 403.
-
-## Release pipeline (`.gitlab-ci.yml`)
-
-Runs on tag pipelines only (besides the SAST template in the `test` stage):
-
-1. `package_job` builds `awh-whmcs-module-<tag>.zip` with `git archive
-   --prefix=awh/` and uploads it to the generic package registry as package
-   `awh-whmcs-module`, version `<tag>`.
-2. `release_job` creates the release with `release-cli` and links the zip as
-   an asset with the fixed path `/awh-whmcs-module.zip`.
+1. `lint` runs `php -l` on every tracked PHP file, on pushes to `main`, on
+   pull requests and on release tags.
+2. `release` runs on date tags only, after `lint`. It builds
+   `awh-whmcs-module.zip` with `git archive --prefix=awh/`, fails if the zip
+   contains a repo-only file, and creates the release with
+   `gh release create`, the zip attached as an asset.
 
 Public download URLs:
 
-- Per release: `https://gitlab.com/csbitbt/whmcs/awh-whmcs-client-module/-/releases/<tag>/downloads/awh-whmcs-module.zip`
-- Newest: `https://gitlab.com/csbitbt/whmcs/awh-whmcs-client-module/-/releases/permalink/latest/downloads/awh-whmcs-module.zip`
+- Per release: `https://github.com/CSB-IT/awh-whmcs-client-module/releases/download/<tag>/awh-whmcs-module.zip`
+- Newest: `https://github.com/CSB-IT/awh-whmcs-client-module/releases/latest/download/awh-whmcs-module.zip`
 
 Rules for the package:
 
-- It must never contain `.claude/`, any `.git*` file or folder
-  (`.gitlab-ci.yml`, `.gitignore`, `.github/`, ...) or `.DS_Store`. These are
-  excluded by the pathspecs on the `git archive` line; a new repo-only file or
-  folder has to be added there.
-- `release_job` calls `release-cli` directly instead of using the `release:`
-  keyword, because the keyword inlines `$CI_COMMIT_TAG_MESSAGE` into a
-  generated shell script and a quote or backtick in the tag message breaks it.
+- It must never contain `.claude/`, any `.git*` file or folder (`.github/`,
+  `.gitignore`, ...) or `.DS_Store`. These are excluded by the pathspecs on
+  the `git archive` line; a new repo-only file or folder has to be added there.
+  `LICENSE` must stay in the zip (the MIT license requires the notice in every
+  copy).
+- `actions/checkout` drops the tag annotation, so `release` fetches the tag
+  again before reading its message. The message is written to a file and
+  passed with `--notes-file`; never inline it into a script, a quote or
+  backtick in it would break the job.
+- Actions are pinned to a commit SHA; Dependabot (`.github/dependabot.yml`)
+  proposes updates.
 
-History: the releases 2025-01-06 to 2026-09-27 predate `package_job`; their
-zips were built from the tags and uploaded by hand on 2026-10-10. The tag
-2022-09-22 has no release.
+History: the releases 2025-01-06 to 2026-11-09 predate the workflow (a tag
+push runs the workflow file of the tagged commit). They were recreated on
+GitHub by hand on 2026-12-09 from the tag messages and zips built from the
+tags with the same `git archive` line. The tag 2022-09-22 has no release.
 
 ## Making a release
 
 1. Commit and push to `main`.
 2. Create an annotated tag named with today's date, with the release notes as
    the message, and push it. The pipeline does the rest.
+   - Markdown headings start with `#`, which git strips from tag messages as
+     comments by default: create the tag with `git tag -a --cleanup=whitespace
+     -F notes.md <tag>`.
+   - Push one tag at a time: GitHub starts no workflow when more than three
+     tags are pushed at once.
 
 The `// Version:` comment in `awh.php` is not tied to the tags (it read
 `20260828` in the 2026-09-27 release); ask before bumping it.

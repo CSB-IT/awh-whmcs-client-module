@@ -88,10 +88,12 @@ Rules for the package:
 - Actions are pinned to a commit SHA; Dependabot (`.github/dependabot.yml`)
   proposes updates.
 
-History: the releases 2025-01-06 to 2026-11-09 predate the workflow (a tag
-push runs the workflow file of the tagged commit). They were recreated on
-GitHub by hand on 2026-12-09 from the tag messages and zips built from the
-tags with the same `git archive` line. The tag 2022-09-22 has no release.
+History: only the tags 2026-09-27 and 2026-11-09 have releases (as on
+GitLab before the move). They predate the workflow (a tag push runs the
+workflow file of the tagged commit), so they were recreated on GitHub by hand
+on 2026-12-09 from their tag messages and zips built from the tags with the
+same `git archive` line; files and notes match the GitLab originals. The older
+tags have no release.
 
 ## Making a release
 

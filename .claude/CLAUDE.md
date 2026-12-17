@@ -17,7 +17,7 @@ are all `awh`.
 | `bin/populate-hu-cache.php` | CLI-only script that warms that cache for all .hu domains (for cron). |
 | `bin/clear-hu-cache.php` | CLI-only script that deletes the cached statuses (`awh.hureg.*` rows in `tbltransientdata`). |
 | `bin/bootstrap.php` | Shared start-up of the CLI scripts: CLI guard, options, WHMCS `init.php`. |
-| `additionaldomainfields.inc.php` | Extra per-TLD registration fields (.hu, .ro, .uk, ...). |
+| `additionaldomainfields.inc.php` | Extra per-TLD registration fields: .hu, .de, .sk, and the other TLDs that need them (`awh_tld_*` strings). |
 | `hooks.php`, `hooks/mod_clientarea.php` | Client-area hooks (`ClientAreaFooterOutput`, `ClientAreaPageDomains`, `ClientAreaDomainDetailsOutput`). |
 | `huregcontract.tpl` | .hu registration contract, rendered to PDF by `awh_huregcontract()`. |
 | `epp.tpl`, `notifications.tpl`, `templates/` | Client-area pages for the custom buttons (EPP code, registry notifications, domain contacts). |
@@ -39,6 +39,11 @@ are all `awh`.
   (contract PDF, EPP code, registry notifications).
 - `awh_RegisterDomain` and `awh_TransferDomain` return a success status array,
   not an empty array.
+- The fields of the other TLDs and their `awh_tld_*` strings are generated
+  by an internal tool on the AWH side, and the order passes them on
+  unchanged: do not edit their names, values or conditions by hand.
+  `awh_AdditionalDomainFields()` removes WHMCS's built-in fields of every
+  TLD the module defines fields for.
 - Older commit messages are in Hungarian, newer ones in English; write new
   ones in English.
 

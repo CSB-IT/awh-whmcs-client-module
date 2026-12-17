@@ -26,8 +26,9 @@ You also need an aWh reseller account and its API token.
 - EPP / auth code retrieval
 - TLD and price import through the WHMCS registrar TLD sync (`.hu` prices are
   not imported)
-- Extra registration fields for `.hu`, `.de`, `.eu`, `.fr`, `.ro`, `.uk` and
-  `.sk` domains, including their second-level zones
+- Extra registration fields for `.hu` (with its second-level zones), `.de`,
+  `.sk` and the other TLDs that need them, such as `.eu`, `.fr`, `.it`, `.es`
+  and `.us`
 - English, German and Hungarian language strings
 
 For `.hu` domains (`.hu` and its 31 second-level zones such as `.co.hu`):

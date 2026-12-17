@@ -511,6 +511,55 @@ function awh_placeDomainOrder(ApiClient $api, array $params, string $type, array
 	$api->post('/orders', $orderBody);
 }
 
+/**
+ * The extra domain fields this module defines (additionaldomainfields.inc.php),
+ * keyed by TLD with the leading dot.
+ */
+function awh_ownDomainFields(): array {
+	static $fields = null;
+
+	if ( $fields === null ) {
+		// The file builds its labels from $_LANG; a missing string must not
+		// break loading the field list
+		$_LANG = $GLOBALS['_LANG'] ?? [];
+		$additionaldomainfields = [];
+		set_error_handler(function () { return true; }, E_WARNING | E_NOTICE);
+		try {
+			include __DIR__ . '/additionaldomainfields.inc.php';
+		} finally {
+			restore_error_handler();
+		}
+		$fields = $additionaldomainfields;
+	}
+
+	return $fields;
+}
+
+/**
+ * Remove the built-in WHMCS fields of the TLDs this module defines its own
+ * fields for. WHMCS adds the module's fields to its own ones, which ask for
+ * data the AWH side does not use and are often required (e.g. the .ca and
+ * .it agreements). Fields the module defines under the same name are kept:
+ * WHMCS merges the module's definition into them.
+ */
+function awh_AdditionalDomainFields($params) {
+	$tld = '.' . strtolower(ltrim((string) ($params['tld'] ?? ''), '.'));
+	$own = awh_ownDomainFields()[$tld] ?? null;
+	if ( $own === null ) {
+		return [];
+	}
+
+	$ownNames = array_column($own, 'Name');
+	$remove = [];
+	foreach ($params['fields'] ?? [] as $field) {
+		if ( isset($field['Name']) && !in_array($field['Name'], $ownNames, true) ) {
+			$remove[] = ['Name' => $field['Name'], 'Remove' => true];
+		}
+	}
+
+	return ['fields' => $remove];
+}
+
 function awh_RegisterDomain($params) {
 	$api = ApiClient::fromParams($params);
 

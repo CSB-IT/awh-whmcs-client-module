@@ -53,6 +53,13 @@ $_LANG['awh_fr_info']= "Ez a kiterjesztés csak az Európai Unióban, Izlandon, 
 $_LANG['awh_ro_info'] = "Ha a bejegyeztetésre kötelezett Romániában bejegyzett jogi személy vagy román állampolgár, adja meg a bejegyzési számot és a HÉA-számot vagy a CNP-számot. <strong>Külföldiek számára nem kötelező megadni.</strong>";
 
 $_LANG['awh_sk_info']="Ez a kiterjesztés csak az Európai Unióban, Izlandon, Norvégiában, Liechtensteinben vagy Svájcban lakóhellyel rendelkező regisztrálókra vonatkozik.";
+$_LANG['awh_sk_legalform'] = "Jogi forma";
+$_LANG['awh_sk_legalform_dropdown']['Individual'] = "Magánszemély";
+$_LANG['awh_sk_legalform_dropdown']['Company'] = "Cég / egyéni vállalkozó";
+$_LANG['awh_sk_corpident'] = "Cégazonosító";
+$_LANG['awh_sk_corpident_desc'] = "Cégazonosító szám (IČO), a hivatalos cégnyilvántartásban szereplő szám vagy EU adószám";
+$_LANG['awh_sk_birthdate'] = "Születési dátum";
+$_LANG['awh_sk_birthdate_desc'] = "Magánszemélyek esetében kötelező, formátum: ÉÉÉÉ-HH-NN";
 
 $_LANG['awh_uk_info'] = "Ha a bejegyeztetésre kötelezett jogi személy az Egyesült Királyságban, adja meg a típusát és a nyilvántartási számát, ha van ilyen. <strong>Egyébként nem szükséges megadni</strong>";
 $_LANG['awh_uk_type'] = "Jogi személy típusa";

@@ -235,12 +235,32 @@ $additionaldomainfields[".sk"][] = array(
 );
 
 $additionaldomainfields[".sk"][] = array(
-	"Name" => "companyNumber",
-	"LangVar" => "awh_companynumber",
+	"Name" => "legalForm",
+	"LangVar" => "awh_sk_legalform",
+	"Type" => "dropdown",
+	"Options" => "Individual|{$_LANG['awh_sk_legalform_dropdown']['Individual']},Company|{$_LANG['awh_sk_legalform_dropdown']['Company']}",
+	"Default" => "Individual",
+	"Required" => true
+);
+
+$additionaldomainfields[".sk"][] = array(
+	"Name" => "corpIdent",
+	"LangVar" => "awh_sk_corpident",
 	"Type" => "text",
-	"Size" => "20",
+	"Size" => "32",
 	"Default" => "",
-	"Required" => false
+	"Description" => $_LANG['awh_sk_corpident_desc'],
+	"Required" => array("legalForm" => array("Company"))
+);
+
+$additionaldomainfields[".sk"][] = array(
+	"Name" => "birthDate",
+	"LangVar" => "awh_sk_birthdate",
+	"Type" => "text",
+	"Size" => "10",
+	"Default" => "",
+	"Description" => $_LANG['awh_sk_birthdate_desc'],
+	"Required" => array("legalForm" => array("Individual"))
 );
 
 $additionaldomainfields[".sk"][] = array(

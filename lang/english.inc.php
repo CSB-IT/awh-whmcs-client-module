@@ -53,6 +53,13 @@ $_LANG['awh_fr_info']= "This extension is restricted to registrants with an addr
 $_LANG['awh_ro_info'] = "If the registrant is a legal entity registered in Romania or a Romanian citizen, provide the registration number and the VAT number or the CNP Number accordingly. <strong>No required values for foreigners.</strong>";
 
 $_LANG['awh_sk_info']="This extension is restricted to registrants with an address in European Union, Iceland, Norway, Liechtenstein or Switzerland.";
+$_LANG['awh_sk_legalform'] = "Legal form";
+$_LANG['awh_sk_legalform_dropdown']['Individual'] = "Individual";
+$_LANG['awh_sk_legalform_dropdown']['Company'] = "Company / sole trader";
+$_LANG['awh_sk_corpident'] = "Company ID";
+$_LANG['awh_sk_corpident_desc'] = "Company ID (IČO), the number in the official business register, or an EU VAT number";
+$_LANG['awh_sk_birthdate'] = "Birth date";
+$_LANG['awh_sk_birthdate_desc'] = "Required for individuals, format: YYYY-MM-DD";
 
 $_LANG['awh_uk_info'] = "If the registrant is a legal entity in the U.K., provide the type and the registration number if any. <strong>Otherwise no value required.</strong>";
 $_LANG['awh_uk_type'] = "Legal entity type";

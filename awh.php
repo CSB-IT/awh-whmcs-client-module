@@ -380,6 +380,39 @@ function awh_checkHuRegistrant(array $params): ?array {
 }
 
 /**
+ * Check the registrant data the SK-NIC module of the API needs for .sk: the
+ * legal form, and the company ID of a company or the birth date of an
+ * individual.
+ *
+ * @return string|null The error, or null when nothing is missing
+ */
+function awh_checkSkRegistrant(array $params): ?string {
+	if ( strtolower((string) ($params['tld'] ?? '')) !== 'sk' ) {
+		return null;
+	}
+
+	$fields = $params['additionalfields'] ?? [];
+	$legalForm = $fields['legalForm'] ?? '';
+
+	if ( $legalForm === 'Company' ) {
+		if ( trim((string) ($params['companyname'] ?? '')) === '' ) {
+			return 'Missing company name';
+		}
+		if ( trim((string) ($fields['corpIdent'] ?? '')) === '' ) {
+			return 'Missing company ID';
+		}
+	} elseif ( $legalForm === 'Individual' ) {
+		if ( trim((string) ($fields['birthDate'] ?? '')) === '' ) {
+			return 'Missing birth date';
+		}
+	} else {
+		return 'The legal form of the registrant is not set in the additional domain fields';
+	}
+
+	return null;
+}
+
+/**
  * The registrant's phone number in the +CC.NUMBER form WHMCS stores.
  */
 function awh_whmcsPhoneNumber(array $params): string {
@@ -484,6 +517,9 @@ function awh_RegisterDomain($params) {
 	if ( HuDomain::isTld($params['tld']) && ($missing = awh_checkHuRegistrant($params)) ) {
 		return ['error' => $missing[0]];
 	}
+	if ( $missing = awh_checkSkRegistrant($params) ) {
+		return ['error' => $missing];
+	}
 
 	try {
 		awh_placeDomainOrder($api, $params, 'register');
@@ -501,6 +537,10 @@ function awh_RegisterDomain($params) {
 function awh_TransferDomain($params) {
 	$domain = awh_getDomainName($params);
 	$api = ApiClient::fromParams($params);
+
+	if ( $missing = awh_checkSkRegistrant($params) ) {
+		return ['error' => $missing];
+	}
 
 	if ( HuDomain::isTld($params['tld']) ) {
 

@@ -53,6 +53,13 @@ $_LANG['awh_fr_info']= "Diese Erweiterung ist auf Registranten mit einer Adresse
 $_LANG['awh_ro_info'] = "Wenn der Registrant eine in Rumänien eingetragene juristische Person oder ein rumänischer Staatsbürger ist, geben Sie die Registrierungsnummer und die Umsatzsteuer-Identifikationsnummer oder die CNP-Nummer entsprechend an. <strong>Keine erforderlichen Werte für Ausländer.</strong>";
 
 $_LANG['awh_sk_info']="Diese Erweiterung ist auf Registranten mit einer Adresse in der Europäischen Union, Island, Norwegen, Liechtenstein oder der Schweiz beschränkt.";
+$_LANG['awh_sk_legalform'] = "Rechtsform";
+$_LANG['awh_sk_legalform_dropdown']['Individual'] = "Privatperson";
+$_LANG['awh_sk_legalform_dropdown']['Company'] = "Unternehmen / Einzelunternehmer";
+$_LANG['awh_sk_corpident'] = "Firmen-ID";
+$_LANG['awh_sk_corpident_desc'] = "Unternehmens-ID (IČO), die Nummer im offiziellen Handelsregister oder die EU-Umsatzsteuer-Identifikationsnummer";
+$_LANG['awh_sk_birthdate'] = "Geburtsdatum";
+$_LANG['awh_sk_birthdate_desc'] = "Erforderlich für Privatpersonen, Format: JJJJ-MM-TT";
 
 $_LANG['awh_uk_info'] = "Wenn der Registrant eine juristische Person im Vereinigten Königreich ist, geben Sie den Typ und die Registrierungsnummer an, falls vorhanden. <strong>Andernfalls ist kein Wert erforderlich.</strong>";
 $_LANG['awh_uk_type'] = "Typ der juristischen Person";
